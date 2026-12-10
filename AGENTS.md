@@ -326,15 +326,15 @@ model AuditLog {
 Centang `[x]` saat selesai.
 
 ### Fase 0 — Fondasi Proyek
-- [ ] Inisialisasi Next.js + TypeScript strict, Tailwind, shadcn/ui
-- [ ] ESLint, Prettier, Husky, lint-staged, Commitlint
-- [ ] Docker Compose untuk dev lokal (postgres, mailpit), `.env.example`
-- [ ] Prisma terpasang, migrasi awal dari skema bagian 3
-- [ ] Seed: 1 admin, 1 petugas, 1 penyetuju, 3 peminjam, 4 kategori, ±15 barang contoh
-- [ ] CI GitHub Actions (lint, typecheck, test, build)
+- [x] Inisialisasi Next.js + TypeScript strict, Tailwind, shadcn/ui
+- [x] ESLint, Prettier, Husky, lint-staged, Commitlint
+- [x] Docker Compose untuk dev lokal (postgres, mailpit), `.env.example`
+- [x] Prisma terpasang, migrasi awal dari skema bagian 3
+- [x] Seed: 1 admin, 1 petugas, 1 penyetuju, 3 peminjam, 4 kategori, ±15 barang contoh
+- [x] CI GitHub Actions (lint, typecheck, test, build)
 - [ ] Proyek Vercel terhubung ke repo; database Neon untuk Production dan Preview (terpisah) terpasang; env vars diisi
-- [ ] `postinstall: prisma generate`, skrip `vercel-build`, `vercel.json` (region, crons), Prisma Client singleton
-- [ ] `README.md` cara menjalankan lokal dalam ≤ 5 perintah
+- [x] `postinstall: prisma generate`, skrip `vercel-build`, `vercel.json` (region, crons), Prisma Client singleton
+- [x] `README.md` cara menjalankan lokal dalam ≤ 5 perintah
 
 **DoD**: `docker compose up -d db mailpit` + `npm run dev` menampilkan halaman awal; CI hijau; Preview Deployment di Vercel berhasil terbuka.
 
