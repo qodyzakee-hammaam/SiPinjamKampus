@@ -1,36 +1,27 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# SiPinjam Kampus
 
-## Getting Started
+Layanan peminjaman barang fasilitas umum kampus. Fase 0 menyediakan halaman awal, skema PostgreSQL, dan data contoh. Fitur login dan peminjaman menyusul sesuai urutan `AGENTS.md`.
 
-First, run the development server:
+## Menjalankan lokal
+
+Prasyarat: Node.js 24+, npm, Docker Compose dengan dukungan `--wait`.
 
 ```bash
+npm ci
+cp -n .env.example .env
+docker compose up -d --wait db mailpit
+SEED_PASSWORD='pilih-password-lokal-anda' npm run db:setup
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Buka http://localhost:3000. Kotak surat pengembangan: http://localhost:8025. Seed membuat enam akun `@kampus.ac.id` (admin, petugas, penyetuju, peminjam1–3), empat kategori dan 15 barang. Gunakan kata sandi lokal milik sendiri; seed ulang tidak meresetnya.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Pemeriksaan
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Jalankan `npm run lint`, `npm run typecheck`, `SEED_PASSWORD='password-seed-yang-sama' npm test`, lalu `npm run build`. Tes integrasi mengharapkan database uji bersih yang telah diisi dengan `npm run db:setup`. CI menyediakan PostgreSQL 16 terpisah dan menjalankan seed dua kali.
 
-## Learn More
+## Preview
 
-To learn more about Next.js, take a look at the following resources:
+Untuk Neon, pilih branch dan database di menu **Connect**. Salin URL dengan **Connection pooling** aktif (host `-pooler`) ke `DATABASE_URL` untuk aplikasi. Matikan pooling, lalu salin URL langsung dari database yang sama ke `DIRECT_URL` untuk migrasi Prisma. Pertahankan parameter TLS dari Neon. Untuk pengembangan dengan Neon, simpan kedua URL di `.env.local`; nilainya didahulukan dari `.env` lokal Docker.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Hubungkan repo ke Vercel dan Neon; atur `DATABASE_URL` dan `DIRECT_URL` terpisah untuk Preview dan Production. `npm run vercel-build` menerapkan migrasi sebelum build. Simpan rahasia di pengaturan environment Vercel; jangan menyalin kredensial pengembangan ke Production. Fase 0 baru lulus setelah CI hijau dan URL Preview terbukti dapat dibuka.

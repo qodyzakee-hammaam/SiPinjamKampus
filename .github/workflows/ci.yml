@@ -1,0 +1,32 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: postgresql://sipinjam:sipinjam@localhost:5432/sipinjam
+      DIRECT_URL: postgresql://sipinjam:sipinjam@localhost:5432/sipinjam
+      SEED_PASSWORD: disposable-ci-password
+      HUSKY: 0
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: docker compose up -d --wait db mailpit
+      - run: curl --fail --retry 10 --retry-connrefused http://localhost:8025/readyz
+      - run: npm run db:setup
+      - run: npx prisma db seed
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - name: Check the local development entry point
+        run: |
+          npm run dev > "$RUNNER_TEMP/sipinjam-dev.log" 2>&1 &
+          curl --fail --retry 10 --retry-connrefused http://localhost:3000/ | grep -q 'SiPinjam Kampus'

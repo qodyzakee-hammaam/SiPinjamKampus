@@ -11,6 +11,8 @@ const eslintConfig = defineConfig([
     ".next/**",
     "out/**",
     "build/**",
+    "graphify-out/**",
+    "src/generated/prisma/**",
     "next-env.d.ts",
   ]),
 ]);

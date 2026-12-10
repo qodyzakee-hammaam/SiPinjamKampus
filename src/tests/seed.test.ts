@@ -1,0 +1,41 @@
+import { afterAll, expect, it } from "vitest";
+import { compare } from "bcryptjs";
+import { db } from "../lib/db";
+
+afterAll(() => db.$disconnect());
+
+it("provides the four campus roles and a usable hashed seed password", async () => {
+  const users = await db.user.findMany({
+    where: { email: { endsWith: "@kampus.ac.id" } },
+  });
+  expect(users.map((user) => user.role).sort()).toEqual([
+    "ADMIN",
+    "APPROVER",
+    "BORROWER",
+    "BORROWER",
+    "BORROWER",
+    "OFFICER",
+  ]);
+  expect(
+    await compare(process.env.SEED_PASSWORD!, users[0].passwordHash!),
+  ).toBe(true);
+});
+
+it("loads the specified category rules and fifteen example items", async () => {
+  const categories = await db.category.findMany({ orderBy: { name: "asc" } });
+  expect(
+    categories.map((c) => [
+      c.name,
+      c.maxDurationDays,
+      c.maxQuantity,
+      c.requiresApproval,
+      c.requiresDocument,
+    ]),
+  ).toEqual([
+    ["Audio/Visual", 3, 3, true, true],
+    ["Elektronik", 3, 2, true, true],
+    ["Peralatan Umum", 2, 5, false, false],
+    ["Perlengkapan Acara", 5, 20, false, false],
+  ]);
+  expect(await db.item.count()).toBe(15);
+});

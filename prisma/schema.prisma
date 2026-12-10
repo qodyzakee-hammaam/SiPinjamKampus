@@ -1,0 +1,171 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  BORROWER
+  OFFICER
+  APPROVER
+  ADMIN
+}
+
+enum LoanStatus {
+  DRAFT
+  PENDING
+  APPROVED
+  REJECTED
+  CHECKED_OUT
+  RETURNED
+  OVERDUE
+  CANCELLED
+}
+
+enum ItemStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum UnitCondition {
+  GOOD
+  MINOR_DAMAGE
+  DAMAGED
+  LOST
+}
+
+enum HandoverType {
+  CHECKOUT
+  RETURN
+}
+
+enum ApprovalDecision {
+  APPROVED
+  REJECTED
+  REVISION
+}
+
+model User {
+  id            String         @id @default(cuid())
+  name          String
+  email         String         @unique
+  passwordHash  String?
+  identityNo    String? // NIM/NIP
+  organization  String?
+  role          Role           @default(BORROWER)
+  isActive      Boolean        @default(true)
+  createdAt     DateTime       @default(now())
+  loans         Loan[]
+  approvals     Approval[]
+  handovers     Handover[]
+  notifications Notification[]
+}
+
+model Category {
+  id               String  @id @default(cuid())
+  name             String  @unique
+  maxDurationDays  Int     @default(3)
+  maxQuantity      Int     @default(5)
+  requiresApproval Boolean @default(false)
+  requiresDocument Boolean @default(false)
+  items            Item[]
+}
+
+model Item {
+  id               String     @id @default(cuid())
+  name             String
+  description      String?
+  photoUrl         String?
+  location         String?
+  totalStock       Int
+  unavailableStock Int        @default(0) // rusak / perbaikan
+  status           ItemStatus @default(ACTIVE)
+  categoryId       String
+  category         Category   @relation(fields: [categoryId], references: [id])
+  loanItems        LoanItem[]
+
+  @@index([categoryId])
+}
+
+model Loan {
+  id           String     @id @default(cuid())
+  code         String     @unique // contoh: PJM-20261210-0001
+  borrowerId   String
+  borrower     User       @relation(fields: [borrowerId], references: [id])
+  purpose      String
+  eventName    String?
+  contactPhone String?
+  pickupAt     DateTime
+  dueAt        DateTime
+  status       LoanStatus @default(PENDING)
+  documentUrl  String?
+  cancelReason String?
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  items        LoanItem[]
+  approvals    Approval[]
+  handovers    Handover[]
+
+  @@index([status, pickupAt, dueAt])
+}
+
+model LoanItem {
+  id       String @id @default(cuid())
+  loanId   String
+  itemId   String
+  quantity Int
+  loan     Loan   @relation(fields: [loanId], references: [id], onDelete: Cascade)
+  item     Item   @relation(fields: [itemId], references: [id])
+
+  @@index([itemId])
+}
+
+model Approval {
+  id         String           @id @default(cuid())
+  loanId     String
+  approverId String
+  decision   ApprovalDecision
+  reason     String?
+  decidedAt  DateTime         @default(now())
+  loan       Loan             @relation(fields: [loanId], references: [id])
+  approver   User             @relation(fields: [approverId], references: [id])
+}
+
+model Handover {
+  id        String        @id @default(cuid())
+  loanId    String
+  type      HandoverType
+  officerId String
+  condition UnitCondition @default(GOOD)
+  notes     String?
+  photoUrls String[]
+  createdAt DateTime      @default(now())
+  loan      Loan          @relation(fields: [loanId], references: [id])
+  officer   User          @relation(fields: [officerId], references: [id])
+}
+
+model Notification {
+  id        String    @id @default(cuid())
+  userId    String
+  type      String
+  message   String
+  sentAt    DateTime?
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  actorId   String?
+  action    String
+  entity    String
+  entityId  String
+  meta      Json?
+  createdAt DateTime @default(now())
+
+  @@index([entity, entityId])
+}
