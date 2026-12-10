@@ -22,6 +22,6 @@ Jalankan `npm run lint`, `npm run typecheck`, `SEED_PASSWORD='password-seed-yang
 
 ## Preview
 
-Untuk Supabase di Vercel, isi `DATABASE_URL` dari **Transaction pooler** (port 6543) untuk aplikasi. Isi `DIRECT_URL` dari **Direct connection** atau **Session pooler** (port 5432) untuk migrasi Prisma. Model data dan riwayat migrasi tetap sama.
+Untuk Neon, pilih branch dan database di menu **Connect**. Salin URL dengan **Connection pooling** aktif (host `-pooler`) ke `DATABASE_URL` untuk aplikasi. Matikan pooling, lalu salin URL langsung dari database yang sama ke `DIRECT_URL` untuk migrasi Prisma. Pertahankan parameter TLS dari Neon. Untuk pengembangan dengan Neon, simpan kedua URL di `.env.local`; nilainya didahulukan dari `.env` lokal Docker.
 
 Hubungkan repo ke Vercel dan Neon; atur `DATABASE_URL` dan `DIRECT_URL` terpisah untuk Preview dan Production. `npm run vercel-build` menerapkan migrasi sebelum build. Simpan rahasia di pengaturan environment Vercel; jangan menyalin kredensial pengembangan ke Production. Fase 0 baru lulus setelah CI hijau dan URL Preview terbukti dapat dibuka.
