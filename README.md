@@ -22,4 +22,6 @@ Jalankan `npm run lint`, `npm run typecheck`, `SEED_PASSWORD='password-seed-yang
 
 ## Preview
 
+Untuk Supabase di Vercel, isi `DATABASE_URL` dari **Transaction pooler** (port 6543) untuk aplikasi. Isi `DIRECT_URL` dari **Direct connection** atau **Session pooler** (port 5432) untuk migrasi Prisma. Model data dan riwayat migrasi tetap sama.
+
 Hubungkan repo ke Vercel dan Neon; atur `DATABASE_URL` dan `DIRECT_URL` terpisah untuk Preview dan Production. `npm run vercel-build` menerapkan migrasi sebelum build. Simpan rahasia di pengaturan environment Vercel; jangan menyalin kredensial pengembangan ke Production. Fase 0 baru lulus setelah CI hijau dan URL Preview terbukti dapat dibuka.

@@ -566,7 +566,7 @@ Jika terblokir (info kurang, dependensi gagal, konflik PRD), **berhenti di titik
     }
   }
   ```
-- `prisma/schema.prisma`: `datasource db { provider = "postgresql"  url = env("DATABASE_URL")  directUrl = env("DIRECT_URL") }`.
+- Prisma 7: `prisma/schema.prisma` hanya menentukan provider `postgresql`. `prisma.config.ts` memakai `DIRECT_URL` untuk migrasi; `PrismaPg` memakai `DATABASE_URL` saat runtime.
 - **Environment Production dan Preview harus memakai database berbeda.** Jangan pernah membiarkan build Preview menjalankan `migrate deploy` ke database Production. Gunakan integrasi Neon dengan branch database per Preview, atau database staging terpisah.
 - Migrasi harus *backward-compatible* (pola expand/contract) agar Instant Rollback aman.
 
