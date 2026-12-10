@@ -9,6 +9,7 @@
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
+    "test:e2e": "playwright test",
     "db:setup": "prisma migrate deploy && prisma db seed",
     "postinstall": "prisma generate",
     "vercel-build": "prisma migrate deploy && next build",
@@ -29,13 +30,16 @@
     "dotenv": "^17.0.0",
     "lucide-react": "^1.89.0",
     "next": "16.5.1",
+    "next-auth": "^5.0.0-beta.32",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "tailwind-merge": "^3.7.3"
+    "tailwind-merge": "^3.7.3",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
+    "@playwright/test": "^1.65.2",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^24.19.5",
     "@types/react": "^19",

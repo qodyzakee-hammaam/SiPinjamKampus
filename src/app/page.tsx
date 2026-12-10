@@ -1,4 +1,5 @@
 import { PackageOpen } from "lucide-react";
+import Link from "next/link";
 
 export default function Home() {
   return (
@@ -17,9 +18,12 @@ export default function Home() {
         Peminjaman proyektor, perlengkapan acara, dan peralatan bersama untuk
         mahasiswa, dosen, serta staf kampus.
       </p>
-      <p className="mt-10 border-l-2 border-emerald-700 pl-4">
-        Layanan sedang disiapkan. Pengajuan daring belum dibuka.
-      </p>
+      <Link
+        href="/login"
+        className="mt-8 w-fit rounded bg-emerald-800 px-5 py-3 font-semibold text-white"
+      >
+        Masuk dengan akun kampus
+      </Link>
     </main>
   );
 }

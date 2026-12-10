@@ -339,9 +339,9 @@ Centang `[x]` saat selesai.
 **DoD**: `docker compose up -d db mailpit` + `npm run dev` menampilkan halaman awal; CI hijau; Preview Deployment di Vercel berhasil terbuka.
 
 ### Fase 1 — Autentikasi & RBAC
-- [ ] Halaman login/logout, sesi, middleware proteksi rute
-- [ ] Helper `requireRole`, layout sesuai peran
-- [ ] Tes unit RBAC; tes E2E login per peran
+- [x] Halaman login/logout, sesi, middleware proteksi rute
+- [x] Helper `requireRole`, layout sesuai peran
+- [x] Tes unit RBAC; tes E2E login per peran
 
 **DoD**: tiap peran hanya melihat menu dan halaman yang diizinkan.
 

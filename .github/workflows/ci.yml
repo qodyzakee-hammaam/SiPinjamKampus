@@ -10,6 +10,7 @@ jobs:
       DATABASE_URL: postgresql://sipinjam:sipinjam@localhost:5432/sipinjam
       DIRECT_URL: postgresql://sipinjam:sipinjam@localhost:5432/sipinjam
       SEED_PASSWORD: disposable-ci-password
+      AUTH_SECRET: disposable-ci-auth-secret-minimum-32-chars
       HUSKY: 0
     steps:
       - uses: actions/checkout@v4
