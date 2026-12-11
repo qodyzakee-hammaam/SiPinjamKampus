@@ -11,6 +11,10 @@ jobs:
       DIRECT_URL: postgresql://sipinjam:sipinjam@localhost:5432/sipinjam
       SEED_PASSWORD: disposable-ci-password
       AUTH_SECRET: disposable-ci-auth-secret-minimum-32-chars
+      MAIL_DRIVER: smtp
+      MAIL_FROM: SiPinjam <ci@example.test>
+      SMTP_HOST: localhost
+      SMTP_PORT: 1025
       HUSKY: 0
     steps:
       - uses: actions/checkout@v4
@@ -27,6 +31,8 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
       - name: Check the local development entry point
         run: |
           npm run dev > "$RUNNER_TEMP/sipinjam-dev.log" 2>&1 &
