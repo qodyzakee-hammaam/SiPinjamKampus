@@ -1,6 +1,6 @@
 # SiPinjam Kampus
 
-Layanan peminjaman barang fasilitas umum kampus. Fase 0 menyediakan halaman awal, skema PostgreSQL, dan data contoh. Fitur login dan peminjaman menyusul sesuai urutan `AGENTS.md`.
+Layanan peminjaman barang fasilitas umum kampus. Masuk dengan akun kampus untuk melihat katalog, memeriksa ketersediaan, mengajukan pinjaman, dan membuka riwayat peminjaman sendiri. Petugas mengelola inventaris; admin juga mengatur kategori, aturan dan akun.
 
 ## Menjalankan lokal
 
@@ -8,17 +8,17 @@ Prasyarat: Node.js 24+, npm, Docker Compose dengan dukungan `--wait`.
 
 ```bash
 npm ci
-cp -n .env.example .env
+test -f .env || (umask 077; node -e 'const fs=require("node:fs"),{randomBytes}=require("node:crypto");fs.writeFileSync(".env",fs.readFileSync(".env.example","utf8").replace(/^AUTH_SECRET=$/m,"AUTH_SECRET="+randomBytes(32).toString("hex")).replace(/^SEED_PASSWORD=$/m,"SEED_PASSWORD="+randomBytes(16).toString("hex")),{flag:"wx"})')
 docker compose up -d --wait db mailpit
-SEED_PASSWORD='pilih-password-lokal-anda' npm run db:setup
+npm run db:setup
 npm run dev
 ```
 
-Buka http://localhost:3000. Kotak surat pengembangan: http://localhost:8025. Seed membuat enam akun `@kampus.ac.id` (admin, petugas, penyetuju, peminjam1–3), empat kategori dan 15 barang. Gunakan kata sandi lokal milik sendiri; seed ulang tidak meresetnya.
+Buka http://localhost:3000. Kotak surat pengembangan: http://localhost:8025. Seed membuat enam akun `@kampus.ac.id` (admin, petugas, penyetuju, peminjam1–3), empat kategori dan 15 barang. Kata sandi akun lokal adalah `SEED_PASSWORD` di `.env`; seed ulang tidak meresetnya. Gunakan checkout lokal tanpa `.env.local` Production karena Prisma memprioritaskan `.env.local` saat memuat URL migrasi.
 
 ## Pemeriksaan
 
-Jalankan `npm run lint`, `npm run typecheck`, `SEED_PASSWORD='password-seed-yang-sama' npm test`, lalu `npm run build`. Tes integrasi mengharapkan database uji bersih yang telah diisi dengan `npm run db:setup`. CI menyediakan PostgreSQL 16 terpisah dan menjalankan seed dua kali.
+Jalankan `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, lalu `npm run test:e2e`. Tes integrasi dan E2E memakai database uji yang sudah diisi dengan `npm run db:setup`; keduanya membuat data. CI menyediakan PostgreSQL 16 dan Mailpit, serta menjalankan Playwright dengan Chromium. Di luar CI gunakan Google Chrome atau jalankan `npx playwright install chromium` dan gunakan `CI=1 npm run test:e2e`.
 
 ## Preview
 
