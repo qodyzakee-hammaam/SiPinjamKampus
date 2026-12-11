@@ -3,7 +3,7 @@ import { sections } from "@/lib/auth/rbac";
 import { requireRole } from "@/lib/auth/session";
 
 export function generateStaticParams() {
-  return sections.map(({ path }) => ({ section: path }));
+  return sections.filter(({ path }) => path !== "admin" && path !== "barang").map(({ path }) => ({ section: path }));
 }
 export default async function SectionPage({
   params,

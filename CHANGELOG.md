@@ -1,5 +1,11 @@
 # Changelog
 
+## Fase 2 — Master Data
+- Admin mengelola kategori, aturan dan pengguna di `/admin`. Petugas dan admin mengelola barang, foto, status dan penyesuaian stok beralasan di `/barang`. Perubahan data dan audit disimpan dalam satu transaksi. Barang dengan riwayat dinonaktifkan saat dihapus.
+- Tes: 25 unit/integrasi pada PostgreSQL 16 dan tujuh E2E Chromium lulus; cakupan baris service bisnis 93%. Lint, typecheck dan build lulus.
+- Penyimpanan: lihat `docs/DECISIONS.md`. Tes unggah otomatis memakai penyimpanan lokal.
+- Berikutnya: Fase 3 — Katalog & Ketersediaan.
+
 ## Fase 1 — Autentikasi & RBAC
 - Selesai: login/logout berbasis Auth.js Credentials (`bcryptjs`), proxy proteksi rute (`src/proxy.ts`), helper `requireRole` & `requireApiRole` (`src/lib/auth/session.ts`) dengan `io()` untuk kompatibilitas Cache Components, serta shell navigasi responsif sesuai peran (`src/components/app-shell.tsx`).
 - Tes: 17 tes unit/integrasi Vitest (`rbac.test.ts`, `auth-credentials.test.ts`, `seed.test.ts`) dan 5 skenario E2E Playwright (`e2e/auth-rbac.spec.ts`) untuk alur penolakan akses, login/logout, dan menu per peran; seluruhnya lulus.

@@ -346,10 +346,10 @@ Centang `[x]` saat selesai.
 **DoD**: tiap peran hanya melihat menu dan halaman yang diizinkan.
 
 ### Fase 2 — Master Data
-- [ ] CRUD kategori beserta aturan (admin)
-- [ ] CRUD barang + unggah foto (petugas/admin)
-- [ ] Penyesuaian stok tidak tersedia + audit
-- [ ] CRUD pengguna (admin)
+- [x] CRUD kategori beserta aturan (admin)
+- [x] CRUD barang + unggah foto (petugas/admin)
+- [x] Penyesuaian stok tidak tersedia + audit
+- [x] CRUD pengguna (admin)
 
 **DoD**: data master dapat dikelola penuh lewat UI; semua perubahan tercatat di `AuditLog`.
 
