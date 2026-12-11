@@ -30,6 +30,7 @@ export default async function CatalogDetail({
         {item.location && ` · ${item.location}`}
       </p>
       <p>{item.description}</p>
+      <Link className="text-emerald-900 underline" href={`/pengajuan?item=${encodeURIComponent(item.id)}`}>Ajukan barang ini</Link>
       <section className="mt-6 rounded-xl border border-slate-200 bg-white p-3 sm:p-5">
         <h2 className="text-xl font-semibold">
           {format(from, { month: "long", year: "numeric" })}

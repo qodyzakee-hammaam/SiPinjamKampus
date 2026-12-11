@@ -4,7 +4,7 @@ import { requireRole } from "@/lib/auth/session";
 
 export function generateStaticParams() {
   return sections
-    .filter(({ path }) => !["admin", "barang", "katalog"].includes(path))
+    .filter(({ path }) => !["admin", "barang", "katalog", "pengajuan", "peminjaman-saya"].includes(path))
     .map(({ path }) => ({ section: path }));
 }
 export default async function SectionPage({

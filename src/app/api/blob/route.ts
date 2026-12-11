@@ -2,19 +2,21 @@ import { handleUpload, type HandleUploadBody } from "@vercel/blob/client";
 import { NextResponse } from "next/server";
 import { AuthorizationError, isRoleAllowed } from "@/lib/auth/rbac";
 import { requireApiRole } from "@/lib/auth/session";
-import {
-  getStorageDriver,
-  isUploadScope,
-  UPLOAD_POLICIES,
-} from "@/lib/storage/config";
+import { getStorageDriver, UPLOAD_POLICIES } from "@/lib/storage/config";
 
 export async function GET() {
   try {
-    await requireApiRole();
-    return NextResponse.json({ driver: getStorageDriver() });
+    const user = await requireApiRole();
+    return NextResponse.json(
+      { driver: getStorageDriver(), userId: user.id },
+      { headers: { "Cache-Control": "private, no-store" } },
+    );
   } catch (error) {
     if (error instanceof AuthorizationError) {
-      return NextResponse.json({ error: error.message }, { status: error.status });
+      return NextResponse.json(
+        { error: error.message },
+        { status: error.status },
+      );
     }
     return NextResponse.json(
       { error: "Konfigurasi penyimpanan tidak valid." },
@@ -28,13 +30,19 @@ export async function POST(request: Request) {
   try {
     body = (await request.json()) as HandleUploadBody;
   } catch {
-    return NextResponse.json({ error: "Payload tidak valid." }, { status: 400 });
+    return NextResponse.json(
+      { error: "Payload tidak valid." },
+      { status: 400 },
+    );
   }
 
   try {
     if (getStorageDriver() !== "vercel-blob") {
       return NextResponse.json(
-        { error: "Endpoint Vercel Blob tidak aktif pada mode penyimpanan lokal." },
+        {
+          error:
+            "Endpoint Vercel Blob tidak aktif pada mode penyimpanan lokal.",
+        },
         { status: 400 },
       );
     }
@@ -59,7 +67,7 @@ export async function POST(request: Request) {
         } catch {
           scopeValue = undefined;
         }
-        if (!isUploadScope(scopeValue)) {
+        if (scopeValue !== "item-photo") {
           throw new Error("Cakupan unggahan tidak valid.");
         }
         const policy = UPLOAD_POLICIES[scopeValue];
@@ -69,7 +77,8 @@ export async function POST(request: Request) {
             "Anda tidak berwenang mengunggah jenis berkas ini.",
           );
         }
-        if (!/^items\/[a-z0-9._-]+$/.test(pathname)) throw new Error("Lokasi foto tidak valid.");
+        if (!/^items\/[a-z0-9._-]+$/.test(pathname))
+          throw new Error("Lokasi foto tidak valid.");
         return {
           allowedContentTypes: [...policy.allowedMimeTypes],
           maximumSizeInBytes: policy.maxSizeBytes,
@@ -85,10 +94,16 @@ export async function POST(request: Request) {
     return NextResponse.json(jsonResponse);
   } catch (error) {
     if (error instanceof AuthorizationError) {
-      return NextResponse.json({ error: error.message }, { status: error.status });
+      return NextResponse.json(
+        { error: error.message },
+        { status: error.status },
+      );
     }
     return NextResponse.json(
-      { error: error instanceof Error ? error.message : "Gagal memproses unggahan." },
+      {
+        error:
+          error instanceof Error ? error.message : "Gagal memproses unggahan.",
+      },
       { status: 400 },
     );
   }

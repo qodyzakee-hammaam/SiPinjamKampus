@@ -1,5 +1,10 @@
 # Changelog
 
+## Fase 4 — Pengajuan Peminjaman
+- Keranjang, dokumen PDF privat, validasi aturan kategori, transaksi dengan penguncian stok, kode PJM, notifikasi email, riwayat dan pembatalan mandiri.
+- PostgreSQL lokal: 39 tes unit/integrasi termasuk perebutan stok terakhir. Alur browser pengajuan, konflik dan pembatalan terverifikasi dengan Mailpit.
+- Berikutnya: Fase 5 — Persetujuan.
+
 ## Fase 3 — Katalog & Ketersediaan
 - Semua peran dapat mencari barang aktif, memfilter kategori, jadwal WIB dan ketersediaan, serta membuka kalender stok harian per barang.
 - Stok minimum memakai puncak peminjaman bersamaan dalam rentang `[mulai, selesai)`. Unit rusak dan pinjaman terlambat yang belum kembali mengurangi ketersediaan, termasuk sebelum cron menandai keterlambatan.

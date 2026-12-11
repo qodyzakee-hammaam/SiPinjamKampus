@@ -24,11 +24,27 @@ export async function uploadStorageFile(
   if (!modeResponse.ok) {
     throw new Error("Gagal memeriksa layanan penyimpanan berkas.");
   }
-  const { driver } = (await modeResponse.json()) as {
+  const { driver, userId } = (await modeResponse.json()) as {
     driver: "local" | "vercel-blob";
+    userId: string;
   };
 
   if (driver === "vercel-blob") {
+    if (scope === "loan-document") {
+      const pathname = `documents/${userId}/${crypto.randomUUID()}.pdf`;
+      const endpoint = "/api/blob/document";
+      await upload(pathname, file, {
+        access: "private",
+        handleUploadUrl: endpoint,
+      });
+      const verified = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ type: "verify", pathname }),
+      });
+      if (!verified.ok) throw new Error("Verifikasi dokumen PDF gagal.");
+      return (await verified.json()).url;
+    }
     const pathname = `${policy.folder}/${sanitizeFilename(file.name)}`;
     const blob = await upload(pathname, file, {
       access: "public",
@@ -46,9 +62,10 @@ export async function uploadStorageFile(
     method: "POST",
     body: formData,
   });
-  const payload = (await response.json().catch(() => null)) as
-    | { url?: string; error?: string }
-    | null;
+  const payload = (await response.json().catch(() => null)) as {
+    url?: string;
+    error?: string;
+  } | null;
   if (!response.ok || !payload?.url) {
     throw new Error(payload?.error ?? "Gagal mengunggah berkas.");
   }

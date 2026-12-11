@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { loanDocumentReference } from "@/lib/storage/loan-document";
 import {
   getMimeTypeFromKey,
   getStorageDriver,
@@ -36,19 +37,27 @@ export async function saveLocalUpload(
   originalName: string,
   contentType: string,
   data: Buffer,
+  userId: string,
 ): Promise<StoredObject> {
   if (getStorageDriver() !== "local") {
     throw new Error("Penyimpanan lokal hanya aktif saat STORAGE_DRIVER=local.");
   }
   const policy = UPLOAD_POLICIES[scope];
   const safeName = sanitizeFilename(originalName);
-  const key = `${policy.folder}/${randomUUID()}-${safeName}.${contentType.split("/")[1]}`;
+  const key =
+    scope === "loan-document"
+      ? `documents/${userId}/${randomUUID()}.pdf`
+      : `${policy.folder}/${randomUUID()}-${safeName}.${contentType.split("/")[1]}`;
+  const url =
+    scope === "loan-document"
+      ? loanDocumentReference(key)
+      : `/api/uploads/${key}`;
   const target = resolveLocalKey(key);
   await mkdir(path.dirname(target), { recursive: true });
   await writeFile(target, data);
   return {
     key,
-    url: `/api/uploads/${key}`,
+    url,
     contentType,
     size: data.byteLength,
   };

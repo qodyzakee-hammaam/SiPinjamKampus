@@ -68,7 +68,9 @@ export function FileUploadField({
         </label>
         {value ? (
           <div className="flex items-center gap-2 rounded-md bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-900">
-            <span className="max-w-52 truncate">{value}</span>
+            <span className="max-w-52 truncate">
+              {scope === "loan-document" ? "Dokumen PDF terunggah" : value}
+            </span>
             <button
               type="button"
               aria-label="Hapus berkas"

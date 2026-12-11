@@ -67,11 +67,20 @@ export async function POST(request: Request) {
       );
     }
 
-    const stored = await saveLocalUpload(scope, file.name, file.type, buffer);
+    const stored = await saveLocalUpload(
+      scope,
+      file.name,
+      file.type,
+      buffer,
+      user.id,
+    );
     return NextResponse.json(stored, { status: 201 });
   } catch (error) {
     if (error instanceof AuthorizationError) {
-      return NextResponse.json({ error: error.message }, { status: error.status });
+      return NextResponse.json(
+        { error: error.message },
+        { status: error.status },
+      );
     }
     return NextResponse.json(
       { error: "Gagal menyimpan berkas unggahan." },

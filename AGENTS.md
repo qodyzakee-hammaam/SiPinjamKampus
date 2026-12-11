@@ -360,10 +360,10 @@ Centang `[x]` saat selesai.
 **DoD**: ketersediaan akurat pada skenario tes yang mencakup tumpang tindih sebagian dan penuh.
 
 ### Fase 4 — Pengajuan Peminjaman
-- [ ] Keranjang & form pengajuan (klien + server)
-- [ ] Transaksi aman terhadap race condition (tes konkurensi: 2 pengajuan serentak untuk stok terakhir → hanya 1 berhasil)
-- [ ] Generasi kode peminjaman, unggah dokumen, email konfirmasi
-- [ ] "Peminjaman Saya" + pembatalan
+- [x] Keranjang & form pengajuan (klien + server)
+- [x] Transaksi aman terhadap race condition (tes konkurensi: 2 pengajuan serentak untuk stok terakhir → hanya 1 berhasil)
+- [x] Generasi kode peminjaman, unggah dokumen, email konfirmasi
+- [x] "Peminjaman Saya" + pembatalan
 
 **DoD**: seluruh invarian #1–#7 lulus tes; E2E pengajuan sukses dan gagal (bentrok, melebihi batas).
 
