@@ -1,5 +1,11 @@
 # Changelog
 
+## Fase 3 — Katalog & Ketersediaan
+- Semua peran dapat mencari barang aktif, memfilter kategori, jadwal WIB dan ketersediaan, serta membuka kalender stok harian per barang.
+- Stok minimum memakai puncak peminjaman bersamaan dalam rentang `[mulai, selesai)`. Unit rusak dan pinjaman terlambat yang belum kembali mengurangi ketersediaan, termasuk sebelum cron menandai keterlambatan.
+- Lint, typecheck, build, 30 tes unit/integrasi PostgreSQL dan 8 E2E Chromium lulus. Cakupan baris service ketersediaan 94,11%.
+- Berikutnya: Fase 4 — Pengajuan Peminjaman.
+
 ## Fase 2 — Master Data
 - Admin mengelola kategori, aturan dan pengguna di `/admin`. Petugas dan admin mengelola barang, foto, status dan penyesuaian stok beralasan di `/barang`. Perubahan data dan audit disimpan dalam satu transaksi. Barang dengan riwayat dinonaktifkan saat dihapus.
 - Tes: 25 unit/integrasi pada PostgreSQL 16 dan tujuh E2E Chromium lulus; cakupan baris service bisnis 93%. Lint, typecheck dan build lulus.

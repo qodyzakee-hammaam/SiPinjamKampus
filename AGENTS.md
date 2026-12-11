@@ -354,8 +354,8 @@ Centang `[x]` saat selesai.
 **DoD**: data master dapat dikelola penuh lewat UI; semua perubahan tercatat di `AuditLog`.
 
 ### Fase 3 — Katalog & Ketersediaan
-- [ ] Service `getAvailability` + tes unit (rentang tumpang tindih, batas, stok rusak)
-- [ ] Halaman katalog, filter, detail barang + kalender ketersediaan
+- [x] Service `getAvailability` + tes unit (rentang tumpang tindih, batas, stok rusak)
+- [x] Halaman katalog, filter, detail barang + kalender ketersediaan
 
 **DoD**: ketersediaan akurat pada skenario tes yang mencakup tumpang tindih sebagian dan penuh.
 
