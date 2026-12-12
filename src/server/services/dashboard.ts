@@ -27,9 +27,15 @@ export function dashboardGroups<
 }
 
 export async function getDashboard(now = new Date()) {
+  const start = new Date(`${wibMinute(now).slice(0,10)}T00:00:00+07:00`);
+  const tomorrow = new Date(+start + 86_400_000);
   const loans = await db.loan.findMany({
     where: {
-      status: { in: ["PENDING", "APPROVED", "CHECKED_OUT", "OVERDUE"] },
+      OR: [
+        { status: { in: ["PENDING", "OVERDUE"] } },
+        { status: "APPROVED", pickupAt: { gte: start, lt: tomorrow } },
+        { status: "CHECKED_OUT", dueAt: { lt: tomorrow } },
+      ],
     },
     select: {
       id: true,
