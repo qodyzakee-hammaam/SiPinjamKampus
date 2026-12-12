@@ -1,5 +1,10 @@
 # Changelog
 
+## Fase 5 — Persetujuan
+- Antrean keputusan dengan alasan, audit, notifikasi, revisi dan pengajuan ulang dengan pemeriksaan stok baru. Keputusan bersamaan tidak menggandakan riwayat.
+- Lint, typecheck, build, 48 tes unit/integrasi dan 12 tes E2E lulus, termasuk revisi → disetujui serta revisi → ditolak.
+- Berikutnya: Fase 6 — Serah Terima & Pengembalian.
+
 ## Fase 4 — Pengajuan Peminjaman
 - Keranjang, dokumen PDF privat, validasi aturan kategori, transaksi dengan penguncian stok, kode PJM, notifikasi email, riwayat dan pembatalan mandiri.
 - PostgreSQL lokal: 39 tes unit/integrasi termasuk perebutan stok terakhir. Alur browser pengajuan, konflik dan pembatalan terverifikasi dengan Mailpit.

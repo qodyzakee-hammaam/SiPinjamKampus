@@ -2,7 +2,9 @@ import Link from "next/link";
 import {notFound} from "next/navigation";
 import {requireRole} from "@/lib/auth/session";
 import {formatJakartaDateTime} from "@/lib/date";
-import {getOwnLoan} from "@/server/services/booking-service";
+import {getOwnLoan,listBookableItems} from "@/server/services/booking-service";
+import {BookingForm} from "@/components/booking-form";
+import {wibMinute} from "@/lib/catalog-dates";
 import {LoanBadge} from "@/components/loan-status";
 import {CancelLoan} from "@/components/cancel-loan";
 
@@ -20,7 +22,13 @@ export default async function LoanDetail({params}:PageProps<"/peminjaman-saya/[i
       <h3 className="font-semibold">Barang dipinjam</h3><ul>{loan.items.map(line=><li key={line.id}>{line.item.name} · {line.quantity} unit</li>)}</ul>
       {loan.documentUrl?.startsWith("/api/uploads/documents/") && <a className="text-emerald-900 underline" href={loan.documentUrl}>Buka dokumen pendukung</a>}
       {loan.cancelReason && <p>{loan.cancelReason}</p>}
+      {loan.approvals.length > 0 && <><h3 className="font-semibold">Riwayat persetujuan</h3><ol>{loan.approvals.map(a=><li key={a.id}>
+        {formatJakartaDateTime(a.decidedAt)} WIB · {{REVISION:"Diminta revisi",REJECTED:"Ditolak",APPROVED:"Disetujui"}[a.decision]}{a.reason && `: ${a.reason}`}
+      </li>)}</ol></>}
     </section>
+    {loan.status==="DRAFT" && <section><h2 className="text-xl font-semibold">Ubah pengajuan</h2>
+      <BookingForm inventory={await listBookableItems()} draft={{id:loan.id,version:loan.updatedAt.toISOString(),purpose:loan.purpose,eventName:loan.eventName ?? "",contactPhone:loan.contactPhone ?? "",pickupAt:wibMinute(loan.pickupAt),dueAt:wibMinute(loan.dueAt),documentUrl:loan.documentUrl ?? "",items:loan.items.map(({itemId,quantity})=>({itemId,quantity}))}}/>
+    </section>}
     {(loan.status==="APPROVED" || loan.status==="PENDING") && loan.pickupAt > new Date() && <CancelLoan id={loan.id}/>}
   </div>;
 }

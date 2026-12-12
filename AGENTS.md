@@ -368,9 +368,9 @@ Centang `[x]` saat selesai.
 **DoD**: seluruh invarian #1–#7 lulus tes; E2E pengajuan sukses dan gagal (bentrok, melebihi batas).
 
 ### Fase 5 — Persetujuan
-- [ ] State machine `loan-state.ts` + tes seluruh transisi sah dan tidak sah
-- [ ] Antrean & keputusan penyetuju, alur revisi
-- [ ] Notifikasi perubahan status
+- [x] State machine `loan-state.ts` + tes seluruh transisi sah dan tidak sah
+- [x] Antrean & keputusan penyetuju, alur revisi
+- [x] Notifikasi perubahan status
 
 **DoD**: alur PENDING → APPROVED/REJECTED/REVISION berjalan end-to-end dengan audit dan notifikasi.
 

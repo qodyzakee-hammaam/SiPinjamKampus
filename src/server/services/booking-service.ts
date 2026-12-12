@@ -1,4 +1,5 @@
 import { Prisma } from "@/generated/prisma/client";
+import { z } from "zod";
 import type { LoanStatus } from "@/generated/prisma/enums";
 import { db } from "@/lib/db";
 import { wibMinute } from "@/lib/catalog-dates";
@@ -8,6 +9,7 @@ import { getAvailability } from "./availability-service";
 import { recordAuditLog } from "./audit-service";
 import { fromZodError, ServiceError } from "./errors";
 import { deliverNotification } from "./notification-delivery";
+import { allowedPreviousStatuses, canTransition } from "./loan-state";
 
 async function nextCode(tx: Prisma.TransactionClient) {
   const day = wibMinute(new Date()).slice(0,10).replaceAll("-","");
@@ -20,12 +22,12 @@ async function nextCode(tx: Prisma.TransactionClient) {
   return prefix + String(number).padStart(4,"0");
 }
 
-async function recordChange(tx: Prisma.TransactionClient, loan: {id:string;code:string;borrowerId:string;status:LoanStatus}, type:string, message:string) {
-  await recordAuditLog(tx,{actorId:loan.borrowerId,entity:"Loan",entityId:loan.id,action:type,meta:{status:loan.status}});
+export async function recordChange(tx: Prisma.TransactionClient, loan: {id:string;code:string;borrowerId:string;status:LoanStatus}, type:string, message:string, actorId = loan.borrowerId) {
+  await recordAuditLog(tx,{actorId,entity:"Loan",entityId:loan.id,action:type,meta:{status:loan.status}});
   return tx.notification.create({data:{userId:loan.borrowerId,type,message:`Peminjaman ${loan.code} ${message}.`},select:{id:true}});
 }
 
-async function deliverCommitted(id:string) {
+export async function deliverCommitted(id:string) {
   try {
     await deliverNotification(id);
   } catch {
@@ -34,12 +36,22 @@ async function deliverCommitted(id:string) {
   }
 }
 
-export async function submitLoan(borrowerId:string, input:unknown) {
+export type Revision = { id: string; version: string };
+
+export async function submitLoan(borrowerId:string, input:unknown, revision?:Revision) {
+  if (revision !== undefined && !z.object({id:z.string().min(1).max(128),version:z.iso.datetime()}).safeParse(revision).success)
+    throw new ServiceError("INVALID_REVISION","Referensi revisi tidak valid.");
   const parsed = loanSchema.safeParse(input);
   if (!parsed.success) throw fromZodError(parsed.error);
   const { items, documentUrl, ...fields } = parsed.data;
-  if (documentUrl && !isLoanDocumentForUser(documentUrl,borrowerId)) throw new ServiceError("INVALID_DOCUMENT","Dokumen pendukung tidak valid.");
   const {loan,notification} = await db.$transaction(async tx => {
+    // Lock the draft before stock checks without reserving its old cart.
+    const draft = revision && (await tx.loan.updateManyAndReturn({
+      where:{id:revision.id,borrowerId,status:"DRAFT",updatedAt:new Date(revision.version)},
+      data:{updatedAt:new Date()},
+    }))[0];
+    if (revision && (!draft || !canTransition(draft.status,"PENDING"))) throw new ServiceError("INVALID_REVISION","Pengajuan tidak dapat direvisi. Muat ulang halaman.");
+    if (documentUrl && documentUrl !== draft?.documentUrl && !isLoanDocumentForUser(documentUrl,borrowerId)) throw new ServiceError("INVALID_DOCUMENT","Dokumen pendukung tidak valid.");
     const ids = items.map(item=>item.itemId);
     // Acquire inventory locks in one deterministic order before reading reservations.
     await tx.$queryRaw`SELECT id FROM "Item" WHERE id IN (${Prisma.join(ids)}) ORDER BY id FOR UPDATE`;
@@ -57,8 +69,11 @@ export async function submitLoan(borrowerId:string, input:unknown) {
       totals.set(category.id,total);
       if (quantity > await getAvailability(itemId,fields.pickupAt,fields.dueAt,tx)) throw new ServiceError("INSUFFICIENT_STOCK",`Stok ${row.name} tidak cukup untuk jadwal tersebut.`);
     }
-    const pending = rows.some(row=>row.category.requiresApproval);
-    const loan = await tx.loan.create({data:{...fields,borrowerId,documentUrl:documentUrl || null,items:{create:items},code:await nextCode(tx),status:pending?"PENDING":"APPROVED"}});
+    const pending = Boolean(draft) || rows.some(row=>row.category.requiresApproval);
+    const data = {...fields,documentUrl:documentUrl || null};
+    const loan = draft
+      ? await tx.loan.update({where:{id:draft.id},data:{...data,status:"PENDING",items:{deleteMany:{},create:items}}})
+      : await tx.loan.create({data:{...data,borrowerId,items:{create:items},code:await nextCode(tx),status:pending?"PENDING":"APPROVED"}});
     const notification = await recordChange(tx,loan,pending?"LOAN_SUBMITTED":"LOAN_APPROVED",pending?"menunggu persetujuan":"disetujui secara otomatis");
     return {loan,notification};
   },{isolationLevel:"ReadCommitted"});
@@ -69,7 +84,7 @@ export async function submitLoan(borrowerId:string, input:unknown) {
 export async function cancelLoan(borrowerId:string,id:string) {
   const notification = await db.$transaction(async tx => {
     const [loan] = await tx.loan.updateManyAndReturn({
-      where:{id,borrowerId,status:{in:["PENDING","APPROVED"]},pickupAt:{gt:new Date()}},
+      where:{id,borrowerId,status:{in:allowedPreviousStatuses("CANCELLED")},pickupAt:{gt:new Date()}},
       data:{status:"CANCELLED",cancelReason:"Dibatalkan oleh peminjam."},
     });
     if (!loan) throw new ServiceError("CANNOT_CANCEL","Peminjaman tidak ditemukan atau tidak dapat dibatalkan.");
@@ -86,5 +101,5 @@ export function listOwnLoans(borrowerId:string,status?:LoanStatus) {
   return db.loan.findMany({where:{borrowerId,status},orderBy:{createdAt:"desc"},select:{id:true,code:true,status:true,pickupAt:true,dueAt:true,eventName:true}});
 }
 export function getOwnLoan(borrowerId:string,id:string) {
-  return db.loan.findFirst({where:{id,borrowerId},include:{items:{include:{item:{select:{name:true}}}}}});
+  return db.loan.findFirst({where:{id,borrowerId},include:{approvals:{orderBy:{decidedAt:"desc"}},items:{include:{item:{select:{name:true}}}}}});
 }
