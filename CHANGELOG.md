@@ -1,5 +1,10 @@
 # Changelog
 
+## Fase 7 — Pengingat dan keterlambatan
+- Cron harian memproses pengingat WIB, keterlambatan, pembatalan no-show dan percobaan ulang email. Filter serta label memakai status efektif sebelum cron berjalan.
+- Lint, typecheck, build, 56 tes unit/integrasi dan 14 E2E lulus lokal. Penerimaan email Resend tetap menunggu DNS.
+- Berikutnya: Fase 8 — laporan dan aksesibilitas.
+
 ## Fase 6 — Serah terima dan pengembalian
 - Petugas mencatat jumlah per kondisi, foto privat, dan insiden stok dalam satu transaksi. Peminjam dan petugas dapat mencetak bukti. Dashboard memakai tanggal WIB.
 - Lint, typecheck, build, 53 tes unit/integrasi dan 14 E2E lulus lokal, termasuk alur pengembalian rusak.

@@ -383,11 +383,11 @@ Centang `[x]` saat selesai.
 **DoD**: siklus penuh APPROVED → CHECKED_OUT → RETURNED lulus E2E, termasuk kasus barang rusak.
 
 ### Fase 7 — Notifikasi Terjadwal & Keterlambatan
-- [ ] Endpoint `GET /api/cron/daily` idempoten + pengamanan `CRON_SECRET` + entri `crons` di `vercel.json`
-- [ ] `effectiveStatus()` agar status terlambat benar walau cron belum jalan
-- [ ] Penandaan OVERDUE, pengingat H-1/hari-H, pembatalan no-show
-- [ ] Template email (React Email) berbahasa Indonesia
-- [ ] Tes dengan jam yang dimanipulasi (fake timers)
+- [x] Endpoint `GET /api/cron/daily` idempoten + pengamanan `CRON_SECRET` + entri `crons` di `vercel.json`
+- [x] `effectiveStatus()` agar status terlambat benar walau cron belum jalan
+- [x] Penandaan OVERDUE, pengingat H-1/hari-H, pembatalan no-show
+- [x] Template email (React Email) berbahasa Indonesia
+- [x] Tes dengan jam yang dimanipulasi (fake timers)
 
 **DoD**: menjalankan cron dua kali berturut-turut tidak menghasilkan email ganda.
 
