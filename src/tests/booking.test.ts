@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import { db } from "@/lib/db";
 import { wibMinute } from "@/lib/catalog-dates";
-import { cancelLoan, getOwnLoan, submitLoan } from "@/server/services/booking-service";
+import { cancelLoan, getOwnLoan, listOwnLoans, submitLoan } from "@/server/services/booking-service";
 import { deliverNotification } from "@/server/services/notification-delivery";
 
 vi.mock("@/server/services/notification-delivery", () => ({ deliverNotification: vi.fn() }));
@@ -46,6 +46,10 @@ it("commits exactly one concurrent last-unit reservation and releases it on owne
   expect(next.status).toBe("PENDING");
   await db.loan.update({where:{id:next.id},data:{status:"CHECKED_OUT"}});
   await expect(cancelLoan(borrower,next.id)).rejects.toThrow();
+  expect(await listOwnLoans(borrower,"CHECKED_OUT")).toContainEqual(expect.objectContaining({id:next.id}));
+  await db.loan.update({where:{id:next.id},data:{dueAt:new Date(Date.now()-1000)}});
+  expect(await listOwnLoans(borrower,"CHECKED_OUT")).toEqual([]);
+  expect(await listOwnLoans(borrower,"OVERDUE")).toContainEqual(expect.objectContaining({id:next.id}));
 });
 
 it("rejects invalid schedules, category totals, duplicates, documents, inactive and damaged stock", async () => {

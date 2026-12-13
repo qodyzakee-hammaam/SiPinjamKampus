@@ -17,7 +17,7 @@ export default async function MyLoans({searchParams}:PageProps<"/peminjaman-saya
     </select></label><button className="rounded border px-3 py-2">Terapkan</button></form>
     {loans.length===0 && <p>Tidak ada peminjaman untuk ditampilkan.</p>}
     <ul className="grid gap-3">{loans.map(loan=><li key={loan.id} className="rounded-xl border border-slate-200 bg-white p-4">
-      <Link className="mr-3 font-semibold text-emerald-900 underline" href={`/peminjaman-saya/${loan.id}`}>{loan.code}</Link><LoanBadge status={loan.status}/>
+      <Link className="mr-3 font-semibold text-emerald-900 underline" href={`/peminjaman-saya/${loan.id}`}>{loan.code}</Link><LoanBadge loan={loan}/>
       <p>{loan.eventName}</p><p>{formatJakartaDateTime(loan.pickupAt)} – {formatJakartaDateTime(loan.dueAt)} WIB</p>
     </li>)}</ul>
   </>;

@@ -98,7 +98,11 @@ export function listBookableItems() {
 }
 
 export function listOwnLoans(borrowerId:string,status?:LoanStatus) {
-  return db.loan.findMany({where:{borrowerId,status},orderBy:{createdAt:"desc"},select:{id:true,code:true,status:true,pickupAt:true,dueAt:true,eventName:true}});
+  const now = new Date();
+  let filter: Prisma.LoanWhereInput = { status };
+  if (status === "OVERDUE") filter = { OR: [{status}, {status:"CHECKED_OUT", dueAt:{lt:now}}] };
+  if (status === "CHECKED_OUT") filter = { status, dueAt:{gte:now} };
+  return db.loan.findMany({where:{borrowerId,...filter},orderBy:{createdAt:"desc"},select:{id:true,code:true,status:true,pickupAt:true,dueAt:true,eventName:true}});
 }
 export function getOwnLoan(borrowerId:string,id:string) {
   return db.loan.findFirst({where:{id,borrowerId},include:{handovers:{select:{id:true,type:true},orderBy:{createdAt:"asc"}},approvals:{orderBy:{decidedAt:"desc"}},items:{include:{item:{select:{name:true}}}}}});

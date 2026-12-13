@@ -16,7 +16,7 @@ export default async function LoanDetail({params}:PageProps<"/peminjaman-saya/[i
     <Link href="/peminjaman-saya" className="text-emerald-900 underline">Kembali ke Peminjaman Saya</Link>
     <h1 className="text-3xl font-bold">{loan.code}</h1>
     <section className="grid gap-2 rounded-xl border border-slate-200 bg-white p-5">
-      <h2 className="text-xl font-semibold">Ringkasan peminjaman</h2><p><LoanBadge status={loan.status}/></p>
+      <h2 className="text-xl font-semibold">Ringkasan peminjaman</h2><p><LoanBadge loan={loan}/></p>
       <p>Kegiatan: {loan.eventName || "—"}</p><p>Tujuan: {loan.purpose}</p><p>Kontak: {loan.contactPhone || "—"}</p>
       <p>Pengambilan: {formatJakartaDateTime(loan.pickupAt)} WIB</p><p>Pengembalian: {formatJakartaDateTime(loan.dueAt)} WIB</p>
       <h3 className="font-semibold">Barang dipinjam</h3><ul>{loan.items.map(line=><li key={line.id}>{line.item.name} · {line.quantity} unit</li>)}</ul>
