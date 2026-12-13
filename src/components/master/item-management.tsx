@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { useState, useTransition } from "react";
 import { useForm, useWatch, type Resolver } from "react-hook-form";
 import { Boxes, Edit3, Plus, Power, Trash2, Wrench } from "lucide-react";
@@ -47,6 +48,7 @@ interface ItemManagementProps {
 
 export function ItemManagement({ items, categories }: ItemManagementProps) {
   const router = useRouter();
+  const [exportFrom, setExportFrom] = useState("");
   const [isPending, startTransition] = useTransition();
   const [editingItem, setEditingItem] = useState<ManagedItem | null>(null);
   const [showCreateForm, setShowCreateForm] = useState(false);
@@ -252,6 +254,20 @@ export function ItemManagement({ items, categories }: ItemManagementProps) {
           <span>Tambah Barang</span>
         </button>
       </div>
+
+      <section className="rounded-xl border border-slate-200 bg-white p-4">
+        <h2 className="font-semibold">Ekspor peminjaman</h2>
+        <p className="mt-1 text-sm">Pilih rentang tanggal pengambilan (WIB).</p>
+        <form action="/api/laporan/peminjaman" method="get" className="mt-3 flex flex-wrap items-end gap-3">
+          <label className="grid gap-1 text-sm">Tanggal awal
+            <input type="date" required name="from" value={exportFrom} onChange={(event) => setExportFrom(event.target.value)} className="rounded-md border px-3 py-2" />
+          </label>
+          <label className="grid gap-1 text-sm">Tanggal akhir
+            <input type="date" required name="to" min={exportFrom} className="rounded-md border px-3 py-2" />
+          </label>
+          <button className="rounded-md bg-emerald-800 px-4 py-2 text-sm font-semibold text-white">Unduh CSV</button>
+        </form>
+      </section>
 
       {feedback ? (
         <div
@@ -598,6 +614,7 @@ export function ItemManagement({ items, categories }: ItemManagementProps) {
                           <p className="font-semibold text-slate-900">
                             {item.name}
                           </p>
+                          <Link href={`/barang/${item.id}/riwayat`} aria-label={`Riwayat peminjaman ${item.name}`} className="text-sm text-emerald-900 underline">Riwayat peminjaman</Link>
                           {item.description ? (
                             <p className="max-w-xs truncate text-xs text-slate-600">
                               {item.description}
