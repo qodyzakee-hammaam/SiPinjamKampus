@@ -111,4 +111,5 @@ WHERE li."itemId" = $1 AND l."pickupAt" < $2
 
 - Health check `/api/health` untuk uptime monitor eksternal.
 - Log fungsi Vercel untuk galat runtime; cron mengembalikan ringkasan pemrosesan.
-- Rate limit: login 10/menit per IP, unggah 20/menit per pengguna (Upstash sliding window).
+- Rate limit: login 10/menit per akun + 60/menit per IP (NAT kampus tidak mengunci semua
+  pengguna), unggah 20/menit per pengguna (Upstash sliding window).

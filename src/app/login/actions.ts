@@ -24,12 +24,12 @@ export async function login(_previousError: string, formData: FormData) {
   }
 
   const requestHeaders = await headers();
+  const ip = clientIdentifier(requestHeaders, email.toLowerCase());
+  // Per-account limit stops brute force; the looser per-IP limit stops spraying
+  // across accounts without locking out a whole campus NAT.
   if (
-    await isRateLimited(
-      "login",
-      clientIdentifier(requestHeaders, email.toLowerCase()),
-      10,
-    )
+    (await isRateLimited("login-email", email.toLowerCase(), 10)) ||
+    (await isRateLimited("login-ip", ip, 60))
   ) {
     return "Terlalu banyak percobaan masuk. Coba lagi dalam satu menit.";
   }
