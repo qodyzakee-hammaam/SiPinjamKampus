@@ -86,6 +86,7 @@ model Item {
   categoryId       String
   category         Category   @relation(fields: [categoryId], references: [id])
   loanItems        LoanItem[]
+  handoverLines    HandoverLine[]
 
   @@index([categoryId])
 }
@@ -145,6 +146,19 @@ model Handover {
   createdAt DateTime      @default(now())
   loan      Loan          @relation(fields: [loanId], references: [id])
   officer   User          @relation(fields: [officerId], references: [id])
+  lines     HandoverLine[]
+}
+
+model HandoverLine {
+  handoverId String
+  itemId     String
+  itemName   String
+  condition  UnitCondition
+  quantity   Int
+  handover   Handover @relation(fields: [handoverId], references: [id])
+  item       Item @relation(fields: [itemId], references: [id])
+
+  @@id([handoverId, itemId, condition])
 }
 
 model Notification {

@@ -2,7 +2,7 @@ import type { Role } from "@/generated/prisma/enums";
 
 export const MAX_UPLOAD_SIZE_BYTES = 5 * 1024 * 1024; // 5 MB
 
-export type UploadScope = "item-photo" | "loan-document";
+export type UploadScope = "item-photo" | "loan-document" | "handover-photo";
 
 export interface UploadPolicy {
   allowedRoles: readonly Role[];
@@ -17,6 +17,12 @@ const imageMimeTypes: readonly string[] = [
   "image/webp",
 ];
 export const UPLOAD_POLICIES: Record<UploadScope, UploadPolicy> = {
+  "handover-photo": {
+    allowedRoles: ["OFFICER", "ADMIN"],
+    allowedMimeTypes: imageMimeTypes,
+    maxSizeBytes: MAX_UPLOAD_SIZE_BYTES,
+    folder: "handovers",
+  },
   "item-photo": {
     allowedRoles: ["OFFICER", "ADMIN"],
     allowedMimeTypes: imageMimeTypes,
@@ -32,7 +38,11 @@ export const UPLOAD_POLICIES: Record<UploadScope, UploadPolicy> = {
 };
 
 export function isUploadScope(value: unknown): value is UploadScope {
-  return value === "item-photo" || value === "loan-document";
+  return (
+    value === "item-photo" ||
+    value === "loan-document" ||
+    value === "handover-photo"
+  );
 }
 
 export function getStorageDriver(): "local" | "vercel-blob" {

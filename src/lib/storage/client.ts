@@ -30,9 +30,12 @@ export async function uploadStorageFile(
   };
 
   if (driver === "vercel-blob") {
-    if (scope === "loan-document") {
-      const pathname = `documents/${userId}/${crypto.randomUUID()}.pdf`;
-      const endpoint = "/api/blob/document";
+    if (scope !== "item-photo") {
+      const pathname = `${policy.folder}/${userId}/${crypto.randomUUID()}.${file.type.split("/")[1]}`;
+      const endpoint =
+        scope === "loan-document"
+          ? "/api/blob/document"
+          : "/api/blob/handover-photo";
       await upload(pathname, file, {
         access: "private",
         handleUploadUrl: endpoint,
@@ -42,7 +45,7 @@ export async function uploadStorageFile(
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ type: "verify", pathname }),
       });
-      if (!verified.ok) throw new Error("Verifikasi dokumen PDF gagal.");
+      if (!verified.ok) throw new Error("Verifikasi berkas gagal.");
       return (await verified.json()).url;
     }
     const pathname = `${policy.folder}/${sanitizeFilename(file.name)}`;

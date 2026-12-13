@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { loanDocumentReference } from "@/lib/storage/loan-document";
+import { handoverPhotoReference } from "./handover-photo";
 import {
   getMimeTypeFromKey,
   getStorageDriver,
@@ -44,14 +45,19 @@ export async function saveLocalUpload(
   }
   const policy = UPLOAD_POLICIES[scope];
   const safeName = sanitizeFilename(originalName);
-  const key =
-    scope === "loan-document"
-      ? `documents/${userId}/${randomUUID()}.pdf`
-      : `${policy.folder}/${randomUUID()}-${safeName}.${contentType.split("/")[1]}`;
-  const url =
-    scope === "loan-document"
-      ? loanDocumentReference(key)
-      : `/api/uploads/${key}`;
+  const extension = contentType.split("/")[1];
+  let key: string;
+  let url: string;
+  if (scope === "item-photo") {
+    key = `${policy.folder}/${randomUUID()}-${safeName}.${extension}`;
+    url = `/api/uploads/${key}`;
+  } else {
+    key = `${policy.folder}/${userId}/${randomUUID()}.${extension}`;
+    url =
+      scope === "loan-document"
+        ? loanDocumentReference(key)
+        : handoverPhotoReference(key);
+  }
   const target = resolveLocalKey(key);
   await mkdir(path.dirname(target), { recursive: true });
   await writeFile(target, data);

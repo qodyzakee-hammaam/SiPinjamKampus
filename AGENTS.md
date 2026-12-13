@@ -375,10 +375,10 @@ Centang `[x]` saat selesai.
 **DoD**: alur PENDING → APPROVED/REJECTED/REVISION berjalan end-to-end dengan audit dan notifikasi.
 
 ### Fase 6 — Serah Terima & Pengembalian
-- [ ] Dashboard petugas
-- [ ] Form serah terima + foto + bukti PDF
-- [ ] Form pengembalian + efek stok kerusakan/kehilangan
-- [ ] Tes invarian #9–#11
+- [x] Dashboard petugas
+- [x] Form serah terima + foto + bukti PDF
+- [x] Form pengembalian + efek stok kerusakan/kehilangan
+- [x] Tes invarian #9–#11
 
 **DoD**: siklus penuh APPROVED → CHECKED_OUT → RETURNED lulus E2E, termasuk kasus barang rusak.
 

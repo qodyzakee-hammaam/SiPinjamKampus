@@ -1,5 +1,10 @@
 # Changelog
 
+## Fase 6 — Serah terima dan pengembalian
+- Petugas mencatat jumlah per kondisi, foto privat, dan insiden stok dalam satu transaksi. Peminjam dan petugas dapat mencetak bukti. Dashboard memakai tanggal WIB.
+- Lint, typecheck, build, 53 tes unit/integrasi dan 14 E2E lulus lokal, termasuk alur pengembalian rusak.
+- Berikutnya: Fase 7 — pengingat dan keterlambatan.
+
 ## Fase 5 — Persetujuan
 - Antrean keputusan dengan alasan, audit, notifikasi, revisi dan pengajuan ulang dengan pemeriksaan stok baru. Keputusan bersamaan tidak menggandakan riwayat.
 - Lint, typecheck, build, 48 tes unit/integrasi dan 12 tes E2E lulus, termasuk revisi → disetujui serta revisi → ditolak.

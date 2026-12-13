@@ -9,14 +9,15 @@ export function privateBlobToken(): string {
   return token;
 }
 
-export async function readPrivatePdf(key: string) {
+export async function readPrivateBlob(key: string, contentType: string) {
   const result = await get(key, {
     access: "private",
     token: privateBlobToken(),
   });
   if (!result || result.statusCode !== 200) return null;
   if (
-    result.blob.contentType !== "application/pdf" ||
+    result.blob.contentType !== contentType ||
+    result.blob.size <= 0 ||
     result.blob.size > MAX_UPLOAD_SIZE_BYTES
   ) {
     await result.stream.cancel();

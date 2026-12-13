@@ -25,6 +25,7 @@ export default async function LoanDetail({params}:PageProps<"/peminjaman-saya/[i
       {loan.approvals.length > 0 && <><h3 className="font-semibold">Riwayat persetujuan</h3><ol>{loan.approvals.map(a=><li key={a.id}>
         {formatJakartaDateTime(a.decidedAt)} WIB · {{REVISION:"Diminta revisi",REJECTED:"Ditolak",APPROVED:"Disetujui"}[a.decision]}{a.reason && `: ${a.reason}`}
       </li>)}</ol></>}
+      {loan.handovers.map(h=><Link key={h.id} className="underline" href={`/peminjaman-saya/${loan.id}/bukti/${h.id}`}>Bukti {h.type==="CHECKOUT"?"pengambilan":"pengembalian"}</Link>)}
     </section>
     {loan.status==="DRAFT" && <section><h2 className="text-xl font-semibold">Ubah pengajuan</h2>
       <BookingForm inventory={await listBookableItems()} draft={{id:loan.id,version:loan.updatedAt.toISOString(),purpose:loan.purpose,eventName:loan.eventName ?? "",contactPhone:loan.contactPhone ?? "",pickupAt:wibMinute(loan.pickupAt),dueAt:wibMinute(loan.dueAt),documentUrl:loan.documentUrl ?? "",items:loan.items.map(({itemId,quantity})=>({itemId,quantity}))}}/>
