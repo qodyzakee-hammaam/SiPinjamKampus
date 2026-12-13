@@ -33,8 +33,7 @@ export class ServiceError extends Error {
 }
 
 export type ActionResult<T = void> =
-  | { ok: true; data: T }
-  | { ok: false; error: ServiceErrorShape };
+  { ok: true; data: T } | { ok: false; error: ServiceErrorShape };
 
 export function zodFieldErrors(error: ZodError): Record<string, string[]> {
   const fieldErrors: Record<string, string[]> = {};
@@ -46,8 +45,12 @@ export function zodFieldErrors(error: ZodError): Record<string, string[]> {
   return fieldErrors;
 }
 
-export function fromZodError(error: ZodError, fallbackMessage?: string): ServiceError {
-  const firstMessage = error.issues[0]?.message ?? fallbackMessage ?? "Input tidak valid.";
+export function fromZodError(
+  error: ZodError,
+  fallbackMessage?: string,
+): ServiceError {
+  const firstMessage =
+    error.issues[0]?.message ?? fallbackMessage ?? "Input tidak valid.";
   return new ServiceError("VALIDATION_ERROR", firstMessage, {
     status: 400,
     fieldErrors: zodFieldErrors(error),
@@ -62,6 +65,8 @@ export function toServiceErrorShape(error: unknown): ServiceErrorShape {
     const typed = error as { code: string; message: string };
     return { code: String(typed.code), message: typed.message };
   }
+  // Unexpected failures stay opaque to the user but must reach the server logs.
+  console.error("Unhandled service error:", error);
   return {
     code: "INTERNAL_ERROR",
     message: "Terjadi kesalahan pada server. Silakan coba lagi.",

@@ -16,7 +16,13 @@ export async function register(_previousError: string, formData: FormData) {
   };
 
   const ip = clientIdentifier(await headers(), input.email.toLowerCase());
-  if (await isRateLimited("register-ip", ip, 5)) {
+  let limited: boolean;
+  try {
+    limited = await isRateLimited("register-ip", ip, 5);
+  } catch {
+    return "Layanan sementara tidak tersedia. Silakan coba lagi.";
+  }
+  if (limited) {
     return "Terlalu banyak percobaan pendaftaran. Coba lagi dalam satu menit.";
   }
 

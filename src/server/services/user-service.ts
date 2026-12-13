@@ -59,34 +59,41 @@ export async function createUser(actorId: string | null, rawInput: unknown) {
   const passwordHash = await hash(parsed.data.password, 12);
 
   try {
-    return await db.$transaction(async (tx) => {
-      const created = await tx.user.create({
-        data: {
-          name: parsed.data.name,
-          email: parsed.data.email,
-          passwordHash,
-          identityNo: parsed.data.identityNo,
-          organization: parsed.data.organization,
-          role: parsed.data.role,
-          isActive: parsed.data.isActive,
-        },
-        select: userPublicSelect,
-      });
+    return await db.$transaction(
+      async (tx) => {
+        const created = await tx.user.create({
+          data: {
+            name: parsed.data.name,
+            email: parsed.data.email,
+            passwordHash,
+            identityNo: parsed.data.identityNo,
+            organization: parsed.data.organization,
+            role: parsed.data.role,
+            isActive: parsed.data.isActive,
+          },
+          select: userPublicSelect,
+        });
 
-      await recordAuditLog(tx, {
-        actorId,
-        action: "USER_CREATED",
-        entity: "User",
-        entityId: created.id,
-        meta: {
-          email: created.email,
-          role: created.role,
-          isActive: created.isActive,
-        },
-      });
+        await recordAuditLog(tx, {
+          actorId,
+          action: "USER_CREATED",
+          entity: "User",
+          entityId: created.id,
+          meta: {
+            email: created.email,
+            role: created.role,
+            isActive: created.isActive,
+          },
+        });
 
-      return created;
-    });
+        return created;
+      },
+      {
+        // Neon suspends idle computes; the default 5s transaction budget is too tight for the wake-up.
+        maxWait: 10_000,
+        timeout: 15_000,
+      },
+    );
   } catch (error) {
     if (
       error instanceof Prisma.PrismaClientKnownRequestError &&

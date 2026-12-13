@@ -1,5 +1,11 @@
 # Changelog
 
+## Perbaikan pendaftaran dan login
+
+- Kesalahan tak terduga di service kini dicatat ke log server (`Unhandled service error`), sedangkan pengguna tetap melihat pesan umum. Sebelumnya penyebabnya tidak terlihat di terminal.
+- Rate limit gagal-buka bila Upstash tidak dapat dihubungi: login dan pendaftaran tidak ikut mati saat jaringan ke Upstash terganggu, dengan peringatan di log.
+- Transaksi pembuatan pengguna diberi `maxWait` 10 detik dan `timeout` 15 detik agar bangunnya Neon dari kondisi idle tidak melempar galat "Terjadi kesalahan pada server".
+
 ## Pendaftaran mandiri
 
 - Halaman publik `/daftar` untuk membuat akun peminjam: nama, email kampus, dan kata sandi. Pendaftaran membuat pengguna `BORROWER` aktif, mencatat `AuditLog` dengan `actorId` kosong, membatasi domain lewat `ALLOWED_EMAIL_DOMAINS`, dan rate limit 5 percobaan/menit per IP. Setelah berhasil pengguna langsung masuk ke `/katalog`; `login` menautkan ke halaman ini.
