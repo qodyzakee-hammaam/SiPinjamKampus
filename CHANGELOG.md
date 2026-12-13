@@ -1,5 +1,10 @@
 # Changelog
 
+## Fase 8 — Laporan dan aksesibilitas
+- Riwayat per barang dan unduhan CSV untuk petugas/admin, pesan pemulihan dan halaman 404 berbahasa Indonesia.
+- Lint, typecheck, build, 61 tes unit/integrasi dan 19 tes browser lulus. Lighthouse Accessibility halaman awal: 100.
+- Berikutnya: Fase 9 — keamanan dan operasi.
+
 ## Fase 7 — Pengingat dan keterlambatan
 - Cron harian memproses pengingat WIB, keterlambatan, pembatalan no-show dan percobaan ulang email. Filter serta label memakai status efektif sebelum cron berjalan.
 - Lint, typecheck, build, 56 tes unit/integrasi dan 14 E2E lulus lokal. Penerimaan email Resend tetap menunggu DNS.

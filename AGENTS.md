@@ -392,10 +392,10 @@ Centang `[x]` saat selesai.
 **DoD**: menjalankan cron dua kali berturut-turut tidak menghasilkan email ganda.
 
 ### Fase 8 — Laporan, Ekspor & Polesan
-- [ ] Ekspor CSV, riwayat per barang
-- [ ] Audit aksesibilitas (axe/Lighthouse ≥ 90) dan perbaikan
-- [ ] State *loading*, *empty*, *error* di semua halaman
-- [ ] Penanganan galat global dan halaman 404/403/500
+- [x] Ekspor CSV, riwayat per barang
+- [x] Audit aksesibilitas (axe/Lighthouse ≥ 90) dan perbaikan
+- [x] State *loading*, *empty*, *error* di semua halaman
+- [x] Penanganan galat global dan halaman 404/403/500
 
 **DoD**: tidak ada galat konsol; skor Lighthouse Accessibility ≥ 90 pada halaman utama.
 
