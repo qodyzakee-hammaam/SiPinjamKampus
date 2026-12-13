@@ -109,6 +109,7 @@ model Loan {
   items        LoanItem[]
   approvals    Approval[]
   handovers    Handover[]
+  notifications Notification[]
 
   @@index([status, pickupAt, dueAt])
 }
@@ -162,14 +163,21 @@ model HandoverLine {
 }
 
 model Notification {
-  id        String    @id @default(cuid())
-  userId    String
-  type      String
-  message   String
-  sentAt    DateTime?
-  readAt    DateTime?
-  createdAt DateTime  @default(now())
-  user      User      @relation(fields: [userId], references: [id])
+  id             String    @id @default(cuid())
+  userId         String
+  type           String
+  message        String
+  sentAt         DateTime?
+  retryAfter     DateTime?
+  loanId         String?
+  scheduledEvent String?
+  loan           Loan?     @relation(fields: [loanId], references: [id])
+  readAt         DateTime?
+  createdAt      DateTime  @default(now())
+  user           User      @relation(fields: [userId], references: [id])
+
+  @@unique([loanId, scheduledEvent])
+  @@index([sentAt, retryAfter])
 }
 
 model AuditLog {
