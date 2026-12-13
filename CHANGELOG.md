@@ -1,5 +1,14 @@
 # Changelog
 
+## Fase 9 — Keamanan, kinerja dan rilis (kode selesai, deploy tertunda)
+
+- Health check `GET /api/health` (200/503, `no-store`, tanpa detail koneksi) dan header keamanan `next.config.ts`: HSTS, `X-Frame-Options: DENY`, `nosniff`, Referrer-Policy, Permissions-Policy, serta CSP produksi yang mengizinkan gambar Vercel Blob. CSP hanya diterapkan di produksi agar HMR lokal tetap jalan.
+- Rate limit Upstash sliding window: login 10 percobaan/menit per IP, unggah 20/menit per pengguna. Nonaktif bila environment Upstash kosong, sehingga pengembangan lokal tidak terhambat.
+- `docs/API.md`, `docs/RUNBOOK.md` (deploy, cron, rollback, rotasi secret, backup/restore Neon + `pg_dump`, review indeks) dan panduan per peran di `README.md`.
+- Review indeks dengan `EXPLAIN (ANALYZE, BUFFERS)`: kueri ketersediaan memakai `Loan_status_pickupAt_dueAt_idx` dan `LoanItem_itemId_idx`, tanpa sequential scan.
+- Verifikasi di mesin pengembangan: `npm run lint`, `npm run typecheck`, `npm run build`, `GET /api/health` 200, header produksi terpasang, tes `health` dan `rate-limit` lulus. Suite penuh tidak dapat dijalankan di mesin ini karena tidak ada PostgreSQL lokal (Docker tidak terpasang) dan tes integrasi ke Neon melewati batas waktu 5 detik.
+- Tertunda (butuh kredensial/deploy): koneksi project Vercel + Neon untuk Production/Preview, smoke test pasca-deploy, promosi `v1.0.0` ke Production.
+
 ## Fase 8 — Laporan dan aksesibilitas
 - Riwayat per barang dan unduhan CSV untuk petugas/admin, pesan pemulihan dan halaman 404 berbahasa Indonesia.
 - Lint, typecheck, build, 61 tes unit/integrasi dan 19 tes browser lulus. Lighthouse Accessibility halaman awal: 100.

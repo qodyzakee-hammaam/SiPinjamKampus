@@ -400,13 +400,13 @@ Centang `[x]` saat selesai.
 **DoD**: tidak ada galat konsol; skor Lighthouse Accessibility ≥ 90 pada halaman utama.
 
 ### Fase 9 — Keamanan, Kinerja & Rilis
-- [ ] Rate limiting login dan endpoint sensitif memakai Upstash Redis
-- [ ] Header keamanan (CSP, HSTS, X-Frame-Options), sanitasi input, validasi unggahan (tipe & ukuran)
-- [ ] Indeks DB ditinjau dengan `EXPLAIN` pada kueri ketersediaan
-- [ ] Strategi backup/restore (fitur backup/PITR penyedia DB + skrip `pg_dump` cadangan) terdokumentasi di `docs/RUNBOOK.md`
+- [x] Rate limiting login dan endpoint sensitif memakai Upstash Redis
+- [x] Header keamanan (CSP, HSTS, X-Frame-Options), sanitasi input, validasi unggahan (tipe & ukuran)
+- [x] Indeks DB ditinjau dengan `EXPLAIN` pada kueri ketersediaan
+- [x] Strategi backup/restore (fitur backup/PITR penyedia DB + skrip `pg_dump` cadangan) terdokumentasi di `docs/RUNBOOK.md`
 - [ ] Health check `/api/health`; konfigurasi produksi Vercel (env, domain, region dekat DB)
 - [ ] Smoke test pasca-deploy (bagian 12.8) lulus di Preview dan Production
-- [ ] `docs/API.md`, `README.md`, panduan pengguna singkat per peran
+- [x] `docs/API.md`, `README.md`, panduan pengguna singkat per peran
 - [ ] Rilis `v1.0.0` + `CHANGELOG.md`, promosikan ke Production
 
 **DoD**: seluruh Kriteria Penerimaan Akhir (bagian 8) terpenuhi.

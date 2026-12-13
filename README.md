@@ -25,3 +25,26 @@ Jalankan `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, lalu 
 Untuk Neon, pilih branch dan database di menu **Connect**. Salin URL dengan **Connection pooling** aktif (host `-pooler`) ke `DATABASE_URL` untuk aplikasi. Matikan pooling, lalu salin URL langsung dari database yang sama ke `DIRECT_URL` untuk migrasi Prisma. Pertahankan parameter TLS dari Neon. Untuk pengembangan dengan Neon, simpan kedua URL di `.env.local`; nilainya didahulukan dari `.env` lokal Docker.
 
 Hubungkan repo ke Vercel dan Neon; atur `DATABASE_URL` dan `DIRECT_URL` terpisah untuk Preview dan Production. `npm run vercel-build` menerapkan migrasi sebelum build. Simpan rahasia di pengaturan environment Vercel; jangan menyalin kredensial pengembangan ke Production. Fase 0 baru lulus setelah CI hijau dan URL Preview terbukti dapat dibuka.
+
+## Panduan singkat per peran
+
+| Peran | Yang bisa dilakukan |
+|---|---|
+| Peminjam | Lihat katalog dan ketersediaan, ajukan pinjaman (dokumen wajib untuk kategori tertentu), pantau status di **Peminjaman Saya**, batalkan sebelum barang diambil |
+| Penyetuju | Buka **Persetujuan**, baca detail, lalu setujui, tolak dengan alasan, atau minta revisi |
+| Petugas | Kelola barang dan stok di **Barang**, proses serah terima dan pengembalian di **Petugas**, cetak bukti serah terima, ekspor CSV peminjaman |
+| Admin | Semua akses petugas, ditambah **Admin**: kategori dan aturan, akun pengguna, riwayat audit |
+
+Alur status: `PENDING → APPROVED → CHECKED_OUT → RETURNED`, dengan cabang `REJECTED`,
+`CANCELLED`, dan `OVERDUE`. Barang dari kategori tanpa persetujuan langsung `APPROVED`.
+
+## Dokumentasi dan operasi
+
+- `docs/API.md` — route handler, server action, bentuk galat.
+- `docs/RUNBOOK.md` — deploy, cron, smoke test, rollback, rotasi secret, backup/restore.
+- `docs/DECISIONS.md` — keputusan teknis dan penyimpangan dari `PRD.md`.
+- `AGENTS.md` — rencana fase, invarian bisnis, standar kode.
+
+Health check untuk monitoring: `GET /api/health` mengembalikan 200 `{"status":"ok"}` bila
+database dapat dijangkau, atau 503 tanpa membocorkan detail koneksi.
+
