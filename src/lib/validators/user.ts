@@ -36,6 +36,16 @@ export const createUserSchema = z.object({
   isActive: z.boolean().default(true),
 });
 
+export const registerSchema = createUserSchema
+  .pick({ name: true, email: true, password: true })
+  .extend({
+    confirmPassword: z.string().min(1, "Konfirmasi kata sandi wajib diisi."),
+  })
+  .refine((value) => value.password === value.confirmPassword, {
+    message: "Konfirmasi kata sandi tidak sama.",
+    path: ["confirmPassword"],
+  });
+
 export const updateUserSchema = z.object({
   name: z
     .string()
@@ -52,7 +62,8 @@ export const updateUserSchema = z.object({
     .optional()
     .transform((value) => (value && value.length > 0 ? value : undefined))
     .refine(
-      (value) => value === undefined || (value.length >= 8 && value.length <= 128),
+      (value) =>
+        value === undefined || (value.length >= 8 && value.length <= 128),
       "Kata sandi baru harus antara 8 hingga 128 karakter.",
     ),
   identityNo: optionalText(50, "NIM/NIP"),

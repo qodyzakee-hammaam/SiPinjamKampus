@@ -1,7 +1,11 @@
 import { hash } from "bcryptjs";
 import { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
-import { createUserSchema, updateUserSchema } from "@/lib/validators/user";
+import {
+  createUserSchema,
+  registerSchema,
+  updateUserSchema,
+} from "@/lib/validators/user";
 import { recordAuditLog } from "@/server/services/audit-service";
 import { fromZodError, ServiceError } from "@/server/services/errors";
 
@@ -47,7 +51,7 @@ export async function listUsers() {
   });
 }
 
-export async function createUser(actorId: string, rawInput: unknown) {
+export async function createUser(actorId: string | null, rawInput: unknown) {
   const parsed = createUserSchema.safeParse(rawInput);
   if (!parsed.success) throw fromZodError(parsed.error);
 
@@ -97,6 +101,19 @@ export async function createUser(actorId: string, rawInput: unknown) {
   }
 }
 
+export async function registerUser(rawInput: unknown) {
+  const parsed = registerSchema.safeParse(rawInput);
+  if (!parsed.success) throw fromZodError(parsed.error);
+
+  return createUser(null, {
+    name: parsed.data.name,
+    email: parsed.data.email,
+    password: parsed.data.password,
+    role: "BORROWER",
+    isActive: true,
+  });
+}
+
 export async function updateUser(
   actorId: string,
   id: string,
@@ -111,77 +128,84 @@ export async function updateUser(
     : undefined;
 
   try {
-    return await db.$transaction(async (tx) => {
-      const existing = await tx.user.findUnique({ where: { id } });
-      if (!existing) {
-        throw new ServiceError("USER_NOT_FOUND", "Pengguna tidak ditemukan.", {
-          status: 404,
-        });
-      }
-
-      if (actorId === id && !parsed.data.isActive) {
-        throw new ServiceError(
-          "SELF_DEACTIVATE",
-          "Anda tidak dapat menonaktifkan akun Anda sendiri.",
-          { status: 400 },
-        );
-      }
-
-      if (
-        existing.role === "ADMIN" &&
-        existing.isActive &&
-        (parsed.data.role !== "ADMIN" || !parsed.data.isActive)
-      ) {
-        const activeAdmins = await tx.user.count({
-          where: { role: "ADMIN", isActive: true },
-        });
-        if (activeAdmins <= 1) {
+    return await db.$transaction(
+      async (tx) => {
+        const existing = await tx.user.findUnique({ where: { id } });
+        if (!existing) {
           throw new ServiceError(
-            "LAST_ADMIN",
-            "Minimal harus ada satu Admin aktif di sistem.",
+            "USER_NOT_FOUND",
+            "Pengguna tidak ditemukan.",
+            {
+              status: 404,
+            },
+          );
+        }
+
+        if (actorId === id && !parsed.data.isActive) {
+          throw new ServiceError(
+            "SELF_DEACTIVATE",
+            "Anda tidak dapat menonaktifkan akun Anda sendiri.",
             { status: 400 },
           );
         }
-      }
 
-      const updated = await tx.user.update({
-        where: { id },
-        data: {
-          name: parsed.data.name,
-          email: parsed.data.email,
-          identityNo: parsed.data.identityNo,
-          organization: parsed.data.organization,
-          role: parsed.data.role,
-          isActive: parsed.data.isActive,
-          ...(nextPasswordHash ? { passwordHash: nextPasswordHash } : {}),
-        },
-        select: userPublicSelect,
-      });
+        if (
+          existing.role === "ADMIN" &&
+          existing.isActive &&
+          (parsed.data.role !== "ADMIN" || !parsed.data.isActive)
+        ) {
+          const activeAdmins = await tx.user.count({
+            where: { role: "ADMIN", isActive: true },
+          });
+          if (activeAdmins <= 1) {
+            throw new ServiceError(
+              "LAST_ADMIN",
+              "Minimal harus ada satu Admin aktif di sistem.",
+              { status: 400 },
+            );
+          }
+        }
 
-      await recordAuditLog(tx, {
-        actorId,
-        action: "USER_UPDATED",
-        entity: "User",
-        entityId: updated.id,
-        meta: {
-          before: {
-            name: existing.name,
-            email: existing.email,
-            role: existing.role,
-            isActive: existing.isActive,
+        const updated = await tx.user.update({
+          where: { id },
+          data: {
+            name: parsed.data.name,
+            email: parsed.data.email,
+            identityNo: parsed.data.identityNo,
+            organization: parsed.data.organization,
+            role: parsed.data.role,
+            isActive: parsed.data.isActive,
+            ...(nextPasswordHash ? { passwordHash: nextPasswordHash } : {}),
           },
-          after: {
-            name: updated.name,
-            email: updated.email,
-            role: updated.role,
-            isActive: updated.isActive,
-          },
-          passwordReset: Boolean(nextPasswordHash),
-        },
-      });
+          select: userPublicSelect,
+        });
 
-      return updated;
-    }, { isolationLevel: "Serializable" });
+        await recordAuditLog(tx, {
+          actorId,
+          action: "USER_UPDATED",
+          entity: "User",
+          entityId: updated.id,
+          meta: {
+            before: {
+              name: existing.name,
+              email: existing.email,
+              role: existing.role,
+              isActive: existing.isActive,
+            },
+            after: {
+              name: updated.name,
+              email: updated.email,
+              role: updated.role,
+              isActive: updated.isActive,
+            },
+            passwordReset: Boolean(nextPasswordHash),
+          },
+        });
+
+        return updated;
+      },
+      { isolationLevel: "Serializable" },
+    );
   } catch (error) {
     if (
       error instanceof Prisma.PrismaClientKnownRequestError &&
@@ -201,52 +225,56 @@ export async function toggleUserActive(
   id: string,
   isActive: boolean,
 ) {
-  if (typeof isActive !== "boolean") throw new ServiceError("INVALID_STATUS", "Status pengguna tidak valid.");
-  return db.$transaction(async (tx) => {
-    const existing = await tx.user.findUnique({ where: { id } });
-    if (!existing) {
-      throw new ServiceError("USER_NOT_FOUND", "Pengguna tidak ditemukan.", {
-        status: 404,
-      });
-    }
-    if (actorId === id && !isActive) {
-      throw new ServiceError(
-        "SELF_DEACTIVATE",
-        "Anda tidak dapat menonaktifkan akun Anda sendiri.",
-        { status: 400 },
-      );
-    }
-    if (existing.role === "ADMIN" && existing.isActive && !isActive) {
-      const activeAdmins = await tx.user.count({
-        where: { role: "ADMIN", isActive: true },
-      });
-      if (activeAdmins <= 1) {
+  if (typeof isActive !== "boolean")
+    throw new ServiceError("INVALID_STATUS", "Status pengguna tidak valid.");
+  return db.$transaction(
+    async (tx) => {
+      const existing = await tx.user.findUnique({ where: { id } });
+      if (!existing) {
+        throw new ServiceError("USER_NOT_FOUND", "Pengguna tidak ditemukan.", {
+          status: 404,
+        });
+      }
+      if (actorId === id && !isActive) {
         throw new ServiceError(
-          "LAST_ADMIN",
-          "Minimal harus ada satu Admin aktif di sistem.",
+          "SELF_DEACTIVATE",
+          "Anda tidak dapat menonaktifkan akun Anda sendiri.",
           { status: 400 },
         );
       }
-    }
+      if (existing.role === "ADMIN" && existing.isActive && !isActive) {
+        const activeAdmins = await tx.user.count({
+          where: { role: "ADMIN", isActive: true },
+        });
+        if (activeAdmins <= 1) {
+          throw new ServiceError(
+            "LAST_ADMIN",
+            "Minimal harus ada satu Admin aktif di sistem.",
+            { status: 400 },
+          );
+        }
+      }
 
-    const updated = await tx.user.update({
-      where: { id },
-      data: { isActive },
-      select: userPublicSelect,
-    });
+      const updated = await tx.user.update({
+        where: { id },
+        data: { isActive },
+        select: userPublicSelect,
+      });
 
-    await recordAuditLog(tx, {
-      actorId,
-      action: "USER_STATUS_CHANGED",
-      entity: "User",
-      entityId: updated.id,
-      meta: {
-        email: updated.email,
-        previousActive: existing.isActive,
-        newActive: updated.isActive,
-      },
-    });
+      await recordAuditLog(tx, {
+        actorId,
+        action: "USER_STATUS_CHANGED",
+        entity: "User",
+        entityId: updated.id,
+        meta: {
+          email: updated.email,
+          previousActive: existing.isActive,
+          newActive: updated.isActive,
+        },
+      });
 
-    return updated;
-  }, { isolationLevel: "Serializable" });
+      return updated;
+    },
+    { isolationLevel: "Serializable" },
+  );
 }

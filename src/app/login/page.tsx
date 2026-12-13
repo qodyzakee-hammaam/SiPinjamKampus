@@ -18,6 +18,15 @@ export default function LoginPage() {
         </p>
         <LoginForm />
         <p className="mt-6 text-center text-sm text-slate-600">
+          Belum punya akun?{" "}
+          <Link
+            href="/daftar"
+            className="font-medium text-primary-800 underline underline-offset-4 hover:text-primary-900"
+          >
+            Daftar sekarang
+          </Link>
+        </p>
+        <p className="mt-2 text-center text-sm text-slate-600">
           <Link
             href="/"
             className="font-medium text-primary-800 underline underline-offset-4 hover:text-primary-900"

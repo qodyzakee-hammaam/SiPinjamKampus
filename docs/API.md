@@ -52,6 +52,7 @@ curl -sS -b cookies.txt -o peminjaman.csv \
 | Action | Berkas | Peran | Ringkas |
 |---|---|---|---|
 | `login`, `logout` | `src/app/login/actions.ts` | publik | Login dibatasi 10 percobaan/menit per akun dan 60 percobaan/menit per IP di Auth.js |
+| `register` | `src/app/daftar/actions.ts` | publik | Pendaftaran mandiri (peran `BORROWER`), 5/menit per IP, lalu masuk otomatis |
 | `submitLoanAction` | `src/server/actions/booking.ts` | semua | Ajukan pinjaman; penguncian baris inventaris dalam transaksi menjaga stok |
 | `cancelLoanAction` | `src/server/actions/booking.ts` | pemilik | Batal sebelum `CHECKED_OUT` |
 | `decideLoanAction` | `src/server/actions/booking.ts` | penyetuju/admin | Setujui, tolak, minta revisi |

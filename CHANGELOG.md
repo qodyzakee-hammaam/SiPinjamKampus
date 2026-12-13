@@ -1,5 +1,10 @@
 # Changelog
 
+## Pendaftaran mandiri
+
+- Halaman publik `/daftar` untuk membuat akun peminjam: nama, email kampus, dan kata sandi. Pendaftaran membuat pengguna `BORROWER` aktif, mencatat `AuditLog` dengan `actorId` kosong, membatasi domain lewat `ALLOWED_EMAIL_DOMAINS`, dan rate limit 5 percobaan/menit per IP. Setelah berhasil pengguna langsung masuk ke `/katalog`; `login` menautkan ke halaman ini.
+- Tes: `src/tests/registration.test.ts` mencakup pembuatan akun, hash kata sandi, audit, email duplikat, dan konfirmasi kata sandi yang tidak sama.
+
 ## Fase 9 — Keamanan, kinerja dan rilis
 
 - Health check `GET /api/health` (200/503, batas 3 detik, `no-store`) dan header keamanan Production, termasuk CSP yang mendukung unggah Blob langsung dari browser.
