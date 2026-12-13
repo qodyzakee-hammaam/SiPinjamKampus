@@ -2,6 +2,7 @@ import { handleUpload, type HandleUploadBody } from "@vercel/blob/client";
 import { NextResponse } from "next/server";
 import { AuthorizationError, isRoleAllowed } from "@/lib/auth/rbac";
 import { requireApiRole } from "@/lib/auth/session";
+import { isRateLimited } from "@/lib/rate-limit";
 import { getStorageDriver, UPLOAD_POLICIES } from "@/lib/storage/config";
 
 export async function GET() {
@@ -51,6 +52,13 @@ export async function POST(request: Request) {
       body.type === "blob.generate-client-token"
         ? await requireApiRole()
         : null;
+
+    if (user && (await isRateLimited("blob-upload", user.id, 20))) {
+      return NextResponse.json(
+        { error: "Terlalu banyak unggahan. Coba lagi dalam satu menit." },
+        { status: 429 },
+      );
+    }
 
     const jsonResponse = await handleUpload({
       body,

@@ -1,7 +1,9 @@
 "use server";
 
 import { AuthError } from "next-auth";
+import { headers } from "next/headers";
 import { signIn, signOut } from "@/auth";
+import { clientIdentifier, isRateLimited } from "@/lib/rate-limit";
 
 function getSafeCallbackUrl(rawValue: FormDataEntryValue | null): string {
   if (typeof rawValue !== "string") return "/katalog";
@@ -19,6 +21,17 @@ export async function login(_previousError: string, formData: FormData) {
 
   if (!email || !password) {
     return "Email kampus dan kata sandi wajib diisi.";
+  }
+
+  const requestHeaders = await headers();
+  if (
+    await isRateLimited(
+      "login",
+      clientIdentifier(requestHeaders, email.toLowerCase()),
+      10,
+    )
+  ) {
+    return "Terlalu banyak percobaan masuk. Coba lagi dalam satu menit.";
   }
 
   try {
