@@ -50,7 +50,7 @@ export function AdminTabs({
           onClick={() => setActiveTab("categories")}
           className={`rounded-md px-4 py-2 text-sm font-semibold transition ${
             activeTab === "categories"
-              ? "bg-emerald-800 text-white"
+              ? "bg-primary-800 text-white"
               : "bg-white text-slate-700 hover:bg-slate-100"
           }`}
         >
@@ -63,7 +63,7 @@ export function AdminTabs({
           onClick={() => setActiveTab("users")}
           className={`rounded-md px-4 py-2 text-sm font-semibold transition ${
             activeTab === "users"
-              ? "bg-emerald-800 text-white"
+              ? "bg-primary-800 text-white"
               : "bg-white text-slate-700 hover:bg-slate-100"
           }`}
         >
@@ -76,7 +76,7 @@ export function AdminTabs({
           onClick={() => setActiveTab("audit")}
           className={`rounded-md px-4 py-2 text-sm font-semibold transition ${
             activeTab === "audit"
-              ? "bg-emerald-800 text-white"
+              ? "bg-primary-800 text-white"
               : "bg-white text-slate-700 hover:bg-slate-100"
           }`}
         >

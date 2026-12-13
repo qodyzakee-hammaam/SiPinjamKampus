@@ -28,7 +28,7 @@ export function ApprovalForm({ id, version }: { id: string; version: string }) {
       </label>
       <div className="flex flex-wrap gap-2">
         <button
-          className="rounded bg-emerald-800 px-3 py-2 text-white"
+          className="rounded bg-primary-800 px-3 py-2 text-white"
           onClick={() => decide("APPROVED")}
         >
           Setujui

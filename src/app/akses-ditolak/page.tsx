@@ -13,7 +13,7 @@ export default function AccessDeniedPage() {
       </p>
       <Link
         href="/katalog"
-        className="mt-6 w-fit rounded-md bg-emerald-800 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-900"
+        className="mt-6 w-fit rounded-md bg-primary-800 px-4 py-2.5 text-sm font-semibold text-white hover:bg-primary-900"
       >
         Kembali ke katalog
       </Link>

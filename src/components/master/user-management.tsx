@@ -120,7 +120,10 @@ export function UserManagement({
         setFeedback({ type: "error", text: result.error.message });
         return;
       }
-      setFeedback({ type: "success", text: "Pengguna baru berhasil ditambahkan." });
+      setFeedback({
+        type: "success",
+        text: "Pengguna baru berhasil ditambahkan.",
+      });
       setShowCreate(false);
       router.refresh();
     });
@@ -187,7 +190,7 @@ export function UserManagement({
         <button
           type="button"
           onClick={openCreate}
-          className="inline-flex items-center gap-2 rounded-md bg-emerald-800 px-3.5 py-2 text-sm font-semibold text-white hover:bg-emerald-900"
+          className="inline-flex items-center gap-2 rounded-md bg-primary-800 px-3.5 py-2 text-sm font-semibold text-white hover:bg-primary-900"
         >
           <Plus aria-hidden="true" className="size-4" />
           <span>Tambah Pengguna</span>
@@ -200,7 +203,7 @@ export function UserManagement({
           className={`rounded-lg border px-4 py-3 text-sm font-medium ${
             feedback.type === "error"
               ? "border-red-200 bg-red-50 text-red-800"
-              : "border-emerald-200 bg-emerald-50 text-emerald-900"
+              : "border-primary-200 bg-primary-50 text-primary-900"
           }`}
         >
           {feedback.text}
@@ -331,7 +334,7 @@ export function UserManagement({
               <button
                 type="submit"
                 disabled={isPending}
-                className="rounded-md bg-emerald-800 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-900 disabled:opacity-60"
+                className="rounded-md bg-primary-800 px-4 py-2 text-sm font-semibold text-white hover:bg-primary-900 disabled:opacity-60"
               >
                 {isPending ? "Menyimpan…" : "Simpan Pengguna"}
               </button>
@@ -472,7 +475,7 @@ export function UserManagement({
                 <input
                   type="checkbox"
                   {...editForm.register("isActive")}
-                  className="size-4 rounded border-slate-300 accent-emerald-800"
+                  className="size-4 rounded border-slate-300 accent-primary-800"
                 />
                 <span>Akun aktif</span>
               </label>
@@ -482,7 +485,7 @@ export function UserManagement({
               <button
                 type="submit"
                 disabled={isPending}
-                className="rounded-md bg-emerald-800 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-900 disabled:opacity-60"
+                className="rounded-md bg-primary-800 px-4 py-2 text-sm font-semibold text-white hover:bg-primary-900 disabled:opacity-60"
               >
                 {isPending ? "Menyimpan…" : "Simpan Perubahan"}
               </button>
@@ -539,7 +542,7 @@ export function UserManagement({
                     <span
                       className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                         user.isActive
-                          ? "bg-emerald-100 text-emerald-900"
+                          ? "bg-primary-100 text-primary-900"
                           : "bg-red-100 text-red-900"
                       }`}
                     >

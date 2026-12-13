@@ -91,7 +91,7 @@ export default async function CatalogPage({
             defaultValue={end}
           />
         </label>
-        <button className="self-end rounded bg-emerald-800 px-4 py-2 font-semibold text-white">
+        <button className="self-end rounded bg-primary-800 px-4 py-2 font-semibold text-white">
           Terapkan
         </button>
       </form>
@@ -118,7 +118,7 @@ export default async function CatalogPage({
               <p className="text-sm text-slate-600">{item.category.name}</p>
               <h2 className="text-xl font-semibold">
                 <Link
-                  className="text-emerald-900 underline"
+                  className="text-primary-900 underline"
                   href={`/katalog/${item.id}?month=${start.slice(0, 7)}`}
                 >
                   {item.name}

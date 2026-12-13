@@ -141,7 +141,7 @@ export function CategoryManagement({
         <button
           type="button"
           onClick={openCreate}
-          className="inline-flex items-center gap-2 rounded-md bg-emerald-800 px-3.5 py-2 text-sm font-semibold text-white hover:bg-emerald-900"
+          className="inline-flex items-center gap-2 rounded-md bg-primary-800 px-3.5 py-2 text-sm font-semibold text-white hover:bg-primary-900"
         >
           <Plus aria-hidden="true" className="size-4" />
           <span>Tambah Kategori</span>
@@ -154,7 +154,7 @@ export function CategoryManagement({
           className={`rounded-lg border px-4 py-3 text-sm font-medium ${
             feedback.type === "error"
               ? "border-red-200 bg-red-50 text-red-800"
-              : "border-emerald-200 bg-emerald-50 text-emerald-900"
+              : "border-primary-200 bg-primary-50 text-primary-900"
           }`}
         >
           {feedback.text}
@@ -164,7 +164,9 @@ export function CategoryManagement({
       {formOpen ? (
         <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
           <h3 className="text-base font-semibold text-slate-900">
-            {editing ? `Ubah Kategori: ${editing.name}` : "Tambah Kategori Baru"}
+            {editing
+              ? `Ubah Kategori: ${editing.name}`
+              : "Tambah Kategori Baru"}
           </h3>
           <form
             onSubmit={form.handleSubmit(submitCategory)}
@@ -240,7 +242,7 @@ export function CategoryManagement({
                 <input
                   type="checkbox"
                   {...form.register("requiresApproval")}
-                  className="size-4 rounded border-slate-300 accent-emerald-800"
+                  className="size-4 rounded border-slate-300 accent-primary-800"
                 />
                 <span>Butuh persetujuan penyetuju</span>
               </label>
@@ -248,7 +250,7 @@ export function CategoryManagement({
                 <input
                   type="checkbox"
                   {...form.register("requiresDocument")}
-                  className="size-4 rounded border-slate-300 accent-emerald-800"
+                  className="size-4 rounded border-slate-300 accent-primary-800"
                 />
                 <span>Wajib unggah dokumen pendukung</span>
               </label>
@@ -258,7 +260,7 @@ export function CategoryManagement({
               <button
                 type="submit"
                 disabled={isPending}
-                className="rounded-md bg-emerald-800 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-900 disabled:opacity-60"
+                className="rounded-md bg-primary-800 px-4 py-2 text-sm font-semibold text-white hover:bg-primary-900 disabled:opacity-60"
               >
                 {isPending ? "Menyimpan…" : "Simpan Kategori"}
               </button>
@@ -324,7 +326,7 @@ export function CategoryManagement({
                     <span
                       className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                         cat.requiresDocument
-                          ? "bg-blue-100 text-blue-900"
+                          ? "bg-primary-100 text-primary-900"
                           : "bg-slate-100 text-slate-800"
                       }`}
                     >

@@ -1,12 +1,22 @@
 @import "tailwindcss";
 
+@theme {
+  /* Brand palette: #166395 with white surfaces. */
+  --color-primary-50: #f1f7fc;
+  --color-primary-100: #dcebf6;
+  --color-primary-200: #b9d7ec;
+  --color-primary-700: #12557e;
+  --color-primary-800: #166395;
+  --color-primary-900: #114e73;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
 }
 
 :root {
-  --background: #f8fafc;
+  --background: #ffffff;
   --foreground: #0f172a;
 }
 

@@ -1,10 +1,29 @@
-import type {LoanStatus} from "@/generated/prisma/enums";
+import type { LoanStatus } from "@/generated/prisma/enums";
 import { loanLabels } from "@/lib/loan-labels";
 export { loanLabels };
 import { effectiveStatus } from "@/server/services/dashboard";
 
-export function LoanBadge({loan}:{loan:{status:LoanStatus;dueAt:Date}}) {
-  const status = effectiveStatus(loan,new Date());
-  const color = {DRAFT:"bg-slate-100",PENDING:"bg-amber-100",APPROVED:"bg-emerald-100",REJECTED:"bg-red-100",CHECKED_OUT:"bg-blue-100",RETURNED:"bg-green-100",OVERDUE:"bg-red-100",CANCELLED:"bg-slate-100"}[status];
-  return <span className={`inline-block rounded-full px-2.5 py-1 text-sm font-medium ${color}`}>{loanLabels[status]}</span>;
+export function LoanBadge({
+  loan,
+}: {
+  loan: { status: LoanStatus; dueAt: Date };
+}) {
+  const status = effectiveStatus(loan, new Date());
+  const color = {
+    DRAFT: "bg-slate-100",
+    PENDING: "bg-amber-100",
+    APPROVED: "bg-primary-100",
+    REJECTED: "bg-red-100",
+    CHECKED_OUT: "bg-blue-100",
+    RETURNED: "bg-green-100",
+    OVERDUE: "bg-red-100",
+    CANCELLED: "bg-slate-100",
+  }[status];
+  return (
+    <span
+      className={`inline-block rounded-full px-2.5 py-1 text-sm font-medium ${color}`}
+    >
+      {loanLabels[status]}
+    </span>
+  );
 }

@@ -13,7 +13,7 @@ export default async function ItemHistory({
   if (!item) notFound();
   return (
     <div className="grid max-w-2xl gap-4">
-      <Link href="/barang" className="text-emerald-900 underline">
+      <Link href="/barang" className="text-primary-900 underline">
         Kembali ke Kelola Barang
       </Link>
       <h1 className="text-2xl font-bold">Riwayat peminjaman: {item.name}</h1>
@@ -27,7 +27,7 @@ export default async function ItemHistory({
               <h2>
                 <Link
                   href={`/petugas/${loan.id}`}
-                  className="font-semibold text-emerald-900 underline"
+                  className="font-semibold text-primary-900 underline"
                 >
                   {loan.code}
                 </Link>

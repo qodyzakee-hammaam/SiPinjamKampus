@@ -74,7 +74,9 @@ export function ItemManagement({ items, categories }: ItemManagementProps) {
 
   const photoUrl = useWatch({ control: form.control, name: "photoUrl" });
   const adjustForm = useForm<StockAdjustmentInput>({
-    resolver: zodResolver(stockAdjustmentSchema) as Resolver<StockAdjustmentInput>,
+    resolver: zodResolver(
+      stockAdjustmentSchema,
+    ) as Resolver<StockAdjustmentInput>,
     defaultValues: {
       unavailableStock: 0,
       reason: "",
@@ -248,7 +250,7 @@ export function ItemManagement({ items, categories }: ItemManagementProps) {
           type="button"
           onClick={openCreate}
           disabled={categories.length === 0}
-          className="inline-flex items-center gap-2 rounded-md bg-emerald-800 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-900 disabled:opacity-50"
+          className="inline-flex items-center gap-2 rounded-md bg-primary-800 px-4 py-2.5 text-sm font-semibold text-white hover:bg-primary-900 disabled:opacity-50"
         >
           <Plus aria-hidden="true" className="size-4" />
           <span>Tambah Barang</span>
@@ -258,14 +260,35 @@ export function ItemManagement({ items, categories }: ItemManagementProps) {
       <section className="rounded-xl border border-slate-200 bg-white p-4">
         <h2 className="font-semibold">Ekspor peminjaman</h2>
         <p className="mt-1 text-sm">Pilih rentang tanggal pengambilan (WIB).</p>
-        <form action="/api/laporan/peminjaman" method="get" className="mt-3 flex flex-wrap items-end gap-3">
-          <label className="grid gap-1 text-sm">Tanggal awal
-            <input type="date" required name="from" value={exportFrom} onChange={(event) => setExportFrom(event.target.value)} className="rounded-md border px-3 py-2" />
+        <form
+          action="/api/laporan/peminjaman"
+          method="get"
+          className="mt-3 flex flex-wrap items-end gap-3"
+        >
+          <label className="grid gap-1 text-sm">
+            Tanggal awal
+            <input
+              type="date"
+              required
+              name="from"
+              value={exportFrom}
+              onChange={(event) => setExportFrom(event.target.value)}
+              className="rounded-md border px-3 py-2"
+            />
           </label>
-          <label className="grid gap-1 text-sm">Tanggal akhir
-            <input type="date" required name="to" min={exportFrom} className="rounded-md border px-3 py-2" />
+          <label className="grid gap-1 text-sm">
+            Tanggal akhir
+            <input
+              type="date"
+              required
+              name="to"
+              min={exportFrom}
+              className="rounded-md border px-3 py-2"
+            />
           </label>
-          <button className="rounded-md bg-emerald-800 px-4 py-2 text-sm font-semibold text-white">Unduh CSV</button>
+          <button className="rounded-md bg-primary-800 px-4 py-2 text-sm font-semibold text-white">
+            Unduh CSV
+          </button>
         </form>
       </section>
 
@@ -275,7 +298,7 @@ export function ItemManagement({ items, categories }: ItemManagementProps) {
           className={`rounded-lg border px-4 py-3 text-sm font-medium ${
             feedback.type === "error"
               ? "border-red-200 bg-red-50 text-red-800"
-              : "border-emerald-200 bg-emerald-50 text-emerald-900"
+              : "border-primary-200 bg-primary-50 text-primary-900"
           }`}
         >
           {feedback.text}
@@ -291,7 +314,9 @@ export function ItemManagement({ items, categories }: ItemManagementProps) {
             id="item-form-title"
             className="text-lg font-semibold text-slate-900"
           >
-            {editingItem ? `Ubah Barang: ${editingItem.name}` : "Tambah Barang Baru"}
+            {editingItem
+              ? `Ubah Barang: ${editingItem.name}`
+              : "Tambah Barang Baru"}
           </h2>
           <form
             onSubmit={form.handleSubmit(submitItem)}
@@ -461,7 +486,7 @@ export function ItemManagement({ items, categories }: ItemManagementProps) {
               <button
                 type="submit"
                 disabled={isPending}
-                className="rounded-md bg-emerald-800 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-900 disabled:opacity-60"
+                className="rounded-md bg-primary-800 px-4 py-2 text-sm font-semibold text-white hover:bg-primary-900 disabled:opacity-60"
               >
                 {isPending
                   ? "Menyimpan…"
@@ -567,7 +592,10 @@ export function ItemManagement({ items, categories }: ItemManagementProps) {
 
       {items.length === 0 ? (
         <div className="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center">
-          <Boxes aria-hidden="true" className="mx-auto size-10 text-slate-400" />
+          <Boxes
+            aria-hidden="true"
+            className="mx-auto size-10 text-slate-400"
+          />
           <h2 className="mt-3 text-base font-semibold text-slate-900">
             Belum ada data barang
           </h2>
@@ -614,7 +642,13 @@ export function ItemManagement({ items, categories }: ItemManagementProps) {
                           <p className="font-semibold text-slate-900">
                             {item.name}
                           </p>
-                          <Link href={`/barang/${item.id}/riwayat`} aria-label={`Riwayat peminjaman ${item.name}`} className="text-sm text-emerald-900 underline">Riwayat peminjaman</Link>
+                          <Link
+                            href={`/barang/${item.id}/riwayat`}
+                            aria-label={`Riwayat peminjaman ${item.name}`}
+                            className="text-sm text-primary-900 underline"
+                          >
+                            Riwayat peminjaman
+                          </Link>
                           {item.description ? (
                             <p className="max-w-xs truncate text-xs text-slate-600">
                               {item.description}
@@ -634,14 +668,15 @@ export function ItemManagement({ items, categories }: ItemManagementProps) {
                         {effectiveStock}
                       </span>{" "}
                       <span className="text-xs text-slate-600">
-                        / {item.totalStock} total ({item.unavailableStock} rusak)
+                        / {item.totalStock} total ({item.unavailableStock}{" "}
+                        rusak)
                       </span>
                     </td>
                     <td className="px-4 py-3">
                       <span
                         className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                           item.status === "ACTIVE"
-                            ? "bg-emerald-100 text-emerald-900"
+                            ? "bg-primary-100 text-primary-900"
                             : "bg-slate-200 text-slate-800"
                         }`}
                       >

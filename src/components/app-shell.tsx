@@ -51,10 +51,10 @@ export function AppShell({ user, logoutAction, children }: AppShellProps) {
     pathname === `/${sectionPath}` || pathname.startsWith(`/${sectionPath}/`);
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
+    <div className="min-h-screen bg-white text-slate-900">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-emerald-800 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-primary-800 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
       >
         Langsung ke konten utama
       </a>
@@ -63,13 +63,13 @@ export function AppShell({ user, logoutAction, children }: AppShellProps) {
       <header className="sticky top-0 z-30 flex items-center justify-between border-b border-slate-200 bg-white px-4 py-3 md:hidden">
         <Link
           href="/katalog"
-          className="flex items-center gap-2 font-bold text-emerald-800"
+          className="flex items-center gap-2 font-bold text-primary-800"
         >
           <PackageOpen aria-hidden="true" className="size-5" />
           <span>SiPinjam Kampus</span>
         </Link>
         <div className="flex items-center gap-2">
-          <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-900">
+          <span className="rounded-full bg-primary-50 px-2.5 py-1 text-xs font-semibold text-primary-900">
             {roleNames[user.role]}
           </span>
           <button
@@ -78,7 +78,7 @@ export function AppShell({ user, logoutAction, children }: AppShellProps) {
             aria-controls="mobile-navigation"
             aria-label={mobileMenuOpen ? "Tutup menu" : "Buka menu"}
             onClick={() => setMobileMenuOpen((prev) => !prev)}
-            className="rounded-md border border-slate-300 p-2 text-slate-700 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-emerald-700"
+            className="rounded-md border border-slate-300 p-2 text-slate-700 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-primary-700"
           >
             {mobileMenuOpen ? (
               <X aria-hidden="true" className="size-5" />
@@ -113,7 +113,7 @@ export function AppShell({ user, logoutAction, children }: AppShellProps) {
                   onClick={() => setMobileMenuOpen(false)}
                   className={`flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium ${
                     active
-                      ? "bg-emerald-800 text-white"
+                      ? "bg-primary-800 text-white"
                       : "text-slate-700 hover:bg-slate-100"
                   }`}
                 >
@@ -140,7 +140,7 @@ export function AppShell({ user, logoutAction, children }: AppShellProps) {
         <aside className="hidden h-fit rounded-xl border border-slate-200 bg-white p-5 shadow-xs md:sticky md:top-6 md:block">
           <Link
             href="/katalog"
-            className="flex items-center gap-2 text-lg font-bold text-emerald-800"
+            className="flex items-center gap-2 text-lg font-bold text-primary-800"
           >
             <PackageOpen aria-hidden="true" className="size-6" />
             <span>SiPinjam Kampus</span>
@@ -149,7 +149,7 @@ export function AppShell({ user, logoutAction, children }: AppShellProps) {
             <p className="truncate text-sm font-semibold text-slate-900">
               {user.name ?? user.email ?? "Pengguna"}
             </p>
-            <p className="mt-1 inline-block rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-900">
+            <p className="mt-1 inline-block rounded-full bg-primary-100 px-2.5 py-0.5 text-xs font-semibold text-primary-900">
               {roleNames[user.role]}
             </p>
           </div>
@@ -164,7 +164,7 @@ export function AppShell({ user, logoutAction, children }: AppShellProps) {
                   aria-current={active ? "page" : undefined}
                   className={`flex items-center gap-2.5 rounded-md px-3 py-2.5 text-sm font-medium transition ${
                     active
-                      ? "bg-emerald-800 text-white"
+                      ? "bg-primary-800 text-white"
                       : "text-slate-700 hover:bg-slate-100 hover:text-slate-900"
                   }`}
                 >
@@ -180,7 +180,7 @@ export function AppShell({ user, logoutAction, children }: AppShellProps) {
           >
             <button
               type="submit"
-              className="flex w-full items-center justify-center gap-2 rounded-md border border-slate-300 px-4 py-2 text-sm font-medium text-slate-800 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-emerald-700"
+              className="flex w-full items-center justify-center gap-2 rounded-md border border-slate-300 px-4 py-2 text-sm font-medium text-slate-800 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-primary-700"
             >
               <LogOut aria-hidden="true" className="size-4" />
               <span>Keluar</span>
@@ -207,7 +207,7 @@ export function AppShell({ user, logoutAction, children }: AppShellProps) {
               href={`/${section.path}`}
               aria-current={active ? "page" : undefined}
               className={`flex flex-1 flex-col items-center gap-1 py-2 text-[11px] font-medium ${
-                active ? "text-emerald-800" : "text-slate-600"
+                active ? "text-primary-800" : "text-slate-600"
               }`}
             >
               <Icon aria-hidden="true" className="size-4" />

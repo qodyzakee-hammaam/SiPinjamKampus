@@ -21,7 +21,7 @@ export default async function CatalogDetail({
   const offset = (new Date(`${month}-01T00:00:00Z`).getUTCDay() + 6) % 7;
   return (
     <>
-      <Link href="/katalog" className="text-emerald-900 underline">
+      <Link href="/katalog" className="text-primary-900 underline">
         Kembali ke katalog
       </Link>
       <h1 className="mt-3 text-3xl font-bold">{item.name}</h1>
@@ -30,7 +30,12 @@ export default async function CatalogDetail({
         {item.location && ` · ${item.location}`}
       </p>
       <p>{item.description}</p>
-      <Link className="text-emerald-900 underline" href={`/pengajuan?item=${encodeURIComponent(item.id)}`}>Ajukan barang ini</Link>
+      <Link
+        className="text-primary-900 underline"
+        href={`/pengajuan?item=${encodeURIComponent(item.id)}`}
+      >
+        Ajukan barang ini
+      </Link>
       <section className="mt-6 rounded-xl border border-slate-200 bg-white p-3 sm:p-5">
         <h2 className="text-xl font-semibold">
           {format(from, { month: "long", year: "numeric" })}
@@ -38,7 +43,7 @@ export default async function CatalogDetail({
         <p>Jumlah unit tersedia sepanjang hari (WIB).</p>
         <nav
           aria-label="Pilih bulan"
-          className="my-4 flex justify-between text-emerald-900 underline"
+          className="my-4 flex justify-between text-primary-900 underline"
         >
           {previousMonth && (
             <Link href={`?month=${previousMonth}`}>Bulan sebelumnya</Link>
@@ -57,7 +62,7 @@ export default async function CatalogDetail({
               role="group"
               aria-label={`${format(date, { day: "numeric", month: "long" })}: ${available} unit tersedia`}
               style={i === 0 ? { gridColumnStart: offset + 1 } : undefined}
-              className={`rounded border py-2 ${available ? "bg-emerald-50" : "bg-slate-100"}`}
+              className={`rounded border py-2 ${available ? "bg-primary-50" : "bg-slate-100"}`}
             >
               <b>{i + 1}</b>
               <br />

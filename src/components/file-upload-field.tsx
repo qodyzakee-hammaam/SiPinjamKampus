@@ -53,7 +53,7 @@ export function FileUploadField({
       <div className="flex flex-wrap items-center gap-3">
         <label
           htmlFor={id}
-          className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-800 hover:bg-slate-50 focus-within:outline-2 focus-within:outline-emerald-700"
+          className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-800 hover:bg-slate-50 focus-within:outline-2 focus-within:outline-primary-700"
         >
           <Upload aria-hidden="true" className="size-4" />
           <span>{uploading ? "Mengunggah…" : "Pilih berkas"}</span>
@@ -67,7 +67,7 @@ export function FileUploadField({
           />
         </label>
         {value ? (
-          <div className="flex items-center gap-2 rounded-md bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-900">
+          <div className="flex items-center gap-2 rounded-md bg-primary-50 px-3 py-1.5 text-xs font-medium text-primary-900">
             <span className="max-w-52 truncate">
               {scope === "loan-document" ? "Dokumen PDF terunggah" : value}
             </span>
@@ -75,7 +75,7 @@ export function FileUploadField({
               type="button"
               aria-label="Hapus berkas"
               onClick={() => onChange("")}
-              className="rounded p-0.5 hover:bg-emerald-100"
+              className="rounded p-0.5 hover:bg-primary-100"
             >
               <X aria-hidden="true" className="size-3.5" />
             </button>
