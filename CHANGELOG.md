@@ -6,7 +6,8 @@
 - Upstash membatasi masuk pada jalur bersama Auth.js dan seluruh penerbit token Blob. Verifikasi privat punya kuota terpisah.
 - `docs/API.md`, `docs/RUNBOOK.md` dan panduan per peran di `README.md` diperbarui. Uji `pg_dump`/`pg_restore` ke database lokal terpisah berhasil. `EXPLAIN (ANALYZE, BUFFERS)` dengan 15.000 pinjaman sintetis memakai indeks peminjaman dan barang.
 - Lint, typecheck, build, 71 tes unit/integrasi dan 20 tes browser lulus. Cakupan baris service bisnis 93,67%; `npm audit` melaporkan 0 kerentanan. Prisma tetap 7.10.1, versi stabil terbaru.
-- Penerimaan akhir menunggu verifikasi DNS pengirim Resend, bukti email masuk, dan konfirmasi retensi backup Production 30 hari. Lihat `docs/DECISIONS.md`.
+- Commit `e8f541e` ter-deploy ke Vercel Production (`sin1`) dengan [CI hijau](https://github.com/qodyzakee-hammaam/testing/actions/runs/49195562789). Smoke: health 200, cron 401 tanpa otorisasi dan 200 saat dipicu Vercel, login peminjam/penyetuju/petugas, katalog, pengajuan dan pembatalan uji, unduh PDF privat dan unggah foto Blob lulus. Axe tidak menemukan pelanggaran WCAG A/AA pada beranda, login, dan katalog di viewport 375 px.
+- Penerimaan akhir dan tag `v1.0.0` menunggu smoke login akun Admin Production, verifikasi DNS pengirim Resend dan bukti email masuk, serta konfirmasi retensi backup Production 30 hari. Lihat `docs/DECISIONS.md`.
 
 ## Fase 8 — Laporan dan aksesibilitas
 - Riwayat per barang dan unduhan CSV untuk petugas/admin, pesan pemulihan dan halaman 404 berbahasa Indonesia.

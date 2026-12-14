@@ -97,6 +97,11 @@ endpoint yang sama dari scheduler eksternal dengan header yang sama.
 5. `GET /api/cron/daily` tanpa secret → 401; dengan secret → 200.
 6. Log fungsi Vercel tidak menampilkan galat.
 
+Jika `CRON_SECRET` bertipe sensitif dan tidak bisa ditarik ke lokal, jalankan
+`vercel crons run /api/cron/daily` dari proyek yang terhubung. Pastikan invokasi
+mencatat HTTP 200 di log fungsi; pesan bahwa cron dipicu saja belum membuktikan
+handler berhasil.
+
 ## 5. Rollback
 
 Gunakan Instant Rollback Vercel ke deployment terakhir yang sehat. Karena migrasi hanya

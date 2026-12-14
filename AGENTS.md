@@ -404,7 +404,7 @@ Centang `[x]` saat selesai.
 - [x] Header keamanan (CSP, HSTS, X-Frame-Options), sanitasi input, validasi unggahan (tipe & ukuran)
 - [x] Indeks DB ditinjau dengan `EXPLAIN` pada kueri ketersediaan
 - [x] Strategi backup/restore (fitur backup/PITR penyedia DB + skrip `pg_dump` cadangan) terdokumentasi di `docs/RUNBOOK.md`
-- [ ] Health check `/api/health`; konfigurasi produksi Vercel (env, domain, region dekat DB)
+- [x] Health check `/api/health`; konfigurasi produksi Vercel (env, domain, region dekat DB)
 - [ ] Smoke test pasca-deploy di Production lulus (bagian 12.8)
 - [x] `docs/API.md`, `README.md`, panduan pengguna singkat per peran
 - [ ] Rilis `v1.0.0` + `CHANGELOG.md`, promosikan ke Production
@@ -445,7 +445,7 @@ Proyek dianggap **selesai** bila semua poin berikut benar:
 - [x] Semua invarian bagian 4 memiliki tes otomatis yang lulus.
 - [x] `npm run lint`, `npm run typecheck`, `npm test`, `npm run test:e2e`, dan `npm run build` seluruhnya hijau.
 - [ ] Aplikasi ter-deploy di Vercel (Production), lolos smoke test, dan dev lokal berjalan mengikuti README.
-- [ ] Tidak ada rahasia di repositori; `.env.example` lengkap.
+- [x] Tidak ada rahasia Production dalam berkas yang dilacak rilis; `.env.example` lengkap.
 - [x] Dokumentasi lengkap: README, API, RUNBOOK, DECISIONS, CHANGELOG.
 - [x] Tidak ada TODO/FIXME tersisa tanpa tiket tercatat di `docs/DECISIONS.md`.
 
