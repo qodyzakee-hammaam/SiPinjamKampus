@@ -7,7 +7,7 @@
 - Beranda publik ditulis ulang: hero satu layar dengan cuplikan katalog, alur “Ajukan → Disetujui → Ambil dan kembalikan”, CTA Daftar/Masuk, serta animasi masuk yang menghormati `prefers-reduced-motion`.
 - Kelas tombol bersama (`btn`, `btn-primary`, `btn-outline`, `btn-danger`, `btn-warning`, `btn-ghost`, `btn-sm`) menggantikan kelas tombol yang berbeda-beda; semua tombol minimum 44 px dan memiliki state hover, tekan, fokus, serta nonaktif.
 - Navigasi samping dan menu seluler dikelompokkan per peran: Peminjam, Petugas, Penyetuju, dan Admin. Admin melihat seluruh grup; peran lain hanya grupnya. Menu seluler dapat digulir pada layar pendek dan navigasi bawah tetap tersedia.
-- Lint, typecheck, build, 76 tes unit/integrasi dan 20 tes E2E lulus.
+- Lint, typecheck, build, 77 tes unit/integrasi dan 20 tes E2E lulus.
 
 ## Wajib persetujuan untuk semua kategori
 
