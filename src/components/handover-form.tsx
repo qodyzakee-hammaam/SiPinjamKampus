@@ -126,10 +126,7 @@ export function HandoverForm({
           {error}
         </p>
       )}
-      <button
-        className="w-fit rounded bg-primary-800 px-4 py-2 text-white"
-        disabled={busy}
-      >
+      <button className="btn btn-primary w-fit" disabled={busy}>
         {busy ? "Menyimpan…" : "Simpan dan lihat bukti"}
       </button>
     </form>

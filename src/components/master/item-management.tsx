@@ -250,7 +250,7 @@ export function ItemManagement({ items, categories }: ItemManagementProps) {
           type="button"
           onClick={openCreate}
           disabled={categories.length === 0}
-          className="inline-flex items-center gap-2 rounded-md bg-primary-800 px-4 py-2.5 text-sm font-semibold text-white hover:bg-primary-900 disabled:opacity-50"
+          className="btn btn-primary"
         >
           <Plus aria-hidden="true" className="size-4" />
           <span>Tambah Barang</span>
@@ -286,9 +286,7 @@ export function ItemManagement({ items, categories }: ItemManagementProps) {
               className="rounded-md border px-3 py-2"
             />
           </label>
-          <button className="rounded-md bg-primary-800 px-4 py-2 text-sm font-semibold text-white">
-            Unduh CSV
-          </button>
+          <button className="btn btn-primary">Unduh CSV</button>
         </form>
       </section>
 
@@ -486,7 +484,7 @@ export function ItemManagement({ items, categories }: ItemManagementProps) {
               <button
                 type="submit"
                 disabled={isPending}
-                className="rounded-md bg-primary-800 px-4 py-2 text-sm font-semibold text-white hover:bg-primary-900 disabled:opacity-60"
+                className="btn btn-primary"
               >
                 {isPending
                   ? "Menyimpan…"
@@ -500,7 +498,7 @@ export function ItemManagement({ items, categories }: ItemManagementProps) {
                   setShowCreateForm(false);
                   setEditingItem(null);
                 }}
-                className="rounded-md border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                className="btn btn-outline"
               >
                 Batal
               </button>
@@ -574,14 +572,14 @@ export function ItemManagement({ items, categories }: ItemManagementProps) {
               <button
                 type="submit"
                 disabled={isPending}
-                className="rounded-md bg-amber-800 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-900 disabled:opacity-60"
+                className="btn btn-warning"
               >
                 {isPending ? "Menyimpan…" : "Simpan Penyesuaian"}
               </button>
               <button
                 type="button"
                 onClick={() => setAdjustingItem(null)}
-                className="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                className="btn btn-outline"
               >
                 Batal
               </button>
@@ -688,7 +686,7 @@ export function ItemManagement({ items, categories }: ItemManagementProps) {
                         <button
                           type="button"
                           onClick={() => openEdit(item)}
-                          className="inline-flex items-center gap-1 rounded border border-slate-300 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                          className="btn btn-outline btn-sm"
                         >
                           <Edit3 aria-hidden="true" className="size-3.5" />
                           <span>Ubah</span>
@@ -696,7 +694,7 @@ export function ItemManagement({ items, categories }: ItemManagementProps) {
                         <button
                           type="button"
                           onClick={() => openAdjust(item)}
-                          className="inline-flex items-center gap-1 rounded border border-amber-300 bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-900 hover:bg-amber-100"
+                          className="btn btn-warning btn-sm"
                         >
                           <Wrench aria-hidden="true" className="size-3.5" />
                           <span>Stok</span>
@@ -705,7 +703,7 @@ export function ItemManagement({ items, categories }: ItemManagementProps) {
                           type="button"
                           onClick={() => handleToggleStatus(item)}
                           disabled={isPending}
-                          className="inline-flex items-center gap-1 rounded border border-slate-300 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                          className="btn btn-outline btn-sm"
                         >
                           <Power aria-hidden="true" className="size-3.5" />
                           <span>
@@ -718,7 +716,7 @@ export function ItemManagement({ items, categories }: ItemManagementProps) {
                           type="button"
                           onClick={() => handleDeleteOrDeactivate(item)}
                           disabled={isPending}
-                          className="inline-flex items-center gap-1 rounded border border-red-200 bg-red-50 px-2.5 py-1 text-xs font-medium text-red-800 hover:bg-red-100"
+                          className="btn btn-danger btn-sm"
                         >
                           <Trash2 aria-hidden="true" className="size-3.5" />
                           <span>Hapus</span>

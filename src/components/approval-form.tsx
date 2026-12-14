@@ -27,22 +27,13 @@ export function ApprovalForm({ id, version }: { id: string; version: string }) {
         />
       </label>
       <div className="flex flex-wrap gap-2">
-        <button
-          className="rounded bg-primary-800 px-3 py-2 text-white"
-          onClick={() => decide("APPROVED")}
-        >
+        <button className="btn btn-primary" onClick={() => decide("APPROVED")}>
           Setujui
         </button>
-        <button
-          className="rounded border px-3 py-2"
-          onClick={() => decide("REVISION")}
-        >
+        <button className="btn btn-outline" onClick={() => decide("REVISION")}>
           Minta revisi
         </button>
-        <button
-          className="rounded border px-3 py-2 text-red-800"
-          onClick={() => decide("REJECTED")}
-        >
+        <button className="btn btn-danger" onClick={() => decide("REJECTED")}>
           Tolak
         </button>
       </div>

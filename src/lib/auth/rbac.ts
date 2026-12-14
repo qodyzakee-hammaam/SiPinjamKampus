@@ -7,32 +7,94 @@ export const roleNames: Record<Role, string> = {
   ADMIN: "Admin",
 };
 
+export type SectionGroup = "Peminjam" | "Petugas" | "Penyetuju" | "Admin";
+
 export interface AppSection {
   path: string;
   title: string;
+  group: SectionGroup;
   roles: readonly Role[];
 }
 
 const everyone: readonly Role[] = ["BORROWER", "OFFICER", "APPROVER", "ADMIN"];
 
 export const sections: readonly AppSection[] = [
-  { path: "katalog", title: "Katalog", roles: everyone },
-  { path: "pengajuan", title: "Ajukan Pinjaman", roles: everyone },
-  { path: "peminjaman-saya", title: "Peminjaman Saya", roles: everyone },
+  {
+    path: "katalog",
+    title: "Katalog",
+    group: "Peminjam",
+    roles: everyone,
+  },
+  {
+    path: "pengajuan",
+    title: "Ajukan Pinjaman",
+    group: "Peminjam",
+    roles: everyone,
+  },
+  {
+    path: "peminjaman-saya",
+    title: "Peminjaman Saya",
+    group: "Peminjam",
+    roles: everyone,
+  },
   {
     path: "dashboard",
     title: "Ringkasan Peminjaman",
+    group: "Petugas",
     roles: ["OFFICER", "APPROVER", "ADMIN"],
   },
   {
     path: "persetujuan",
     title: "Persetujuan",
+    group: "Penyetuju",
     roles: ["APPROVER", "ADMIN"],
   },
-  { path: "petugas", title: "Serah Terima", roles: ["OFFICER", "ADMIN"] },
-  { path: "barang", title: "Kelola Barang", roles: ["OFFICER", "ADMIN"] },
-  { path: "admin", title: "Administrasi", roles: ["ADMIN"] },
+  {
+    path: "petugas",
+    title: "Serah Terima",
+    group: "Petugas",
+    roles: ["OFFICER", "ADMIN"],
+  },
+  {
+    path: "barang",
+    title: "Kelola Barang",
+    group: "Petugas",
+    roles: ["OFFICER", "ADMIN"],
+  },
+  {
+    path: "admin",
+    title: "Administrasi",
+    group: "Admin",
+    roles: ["ADMIN"],
+  },
 ];
+
+const groupOrder: SectionGroup[] = [
+  "Peminjam",
+  "Petugas",
+  "Penyetuju",
+  "Admin",
+];
+
+export interface SectionGroupMenu {
+  title: string;
+  sections: AppSection[];
+}
+
+/** Approvers see the operational summary with their approval queue. */
+export function getSectionGroups(role: Role): SectionGroupMenu[] {
+  const grouped = new Map<string, AppSection[]>();
+  for (const section of getAllowedSections(role)) {
+    const title =
+      role === "APPROVER" && section.group === "Petugas"
+        ? "Penyetuju"
+        : section.group;
+    grouped.set(title, [...(grouped.get(title) ?? []), section]);
+  }
+  return groupOrder
+    .map((title) => ({ title, sections: grouped.get(title) ?? [] }))
+    .filter((group) => group.sections.length > 0);
+}
 
 export function isRoleAllowed(
   role: Role,

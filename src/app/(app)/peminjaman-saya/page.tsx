@@ -34,7 +34,7 @@ export default async function MyLoans({
             ))}
           </select>
         </label>
-        <button className="rounded border px-3 py-2">Terapkan</button>
+        <button className="btn btn-outline">Terapkan</button>
       </form>
       {loans.length === 0 && <p>Tidak ada peminjaman untuk ditampilkan.</p>}
       <ul className="grid gap-3">

@@ -34,9 +34,12 @@ export function LoginForm() {
           type="email"
           autoComplete="username"
           required
-          placeholder="nama@kampus.ac.id"
+          placeholder="nama@paramadina.ac.id"
           className="mt-1.5 block w-full rounded-md border border-slate-300 bg-white px-3.5 py-2.5 text-slate-900 shadow-xs focus:border-primary-700 focus:outline-2 focus:outline-primary-700"
         />
+        <p className="mt-1.5 text-xs text-slate-600">
+          Hanya email @paramadina.ac.id atau subdomainnya.
+        </p>
       </div>
       <div>
         <label
@@ -65,7 +68,7 @@ export function LoginForm() {
       <button
         type="submit"
         disabled={pending}
-        className="rounded-md bg-primary-800 px-4 py-3 font-semibold text-white transition hover:bg-primary-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-800 disabled:cursor-not-allowed disabled:opacity-60"
+        className="btn btn-primary w-full"
       >
         {pending ? "Memeriksa akun…" : "Masuk"}
       </button>

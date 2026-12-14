@@ -48,11 +48,7 @@ export function AdminTabs({
           role="tab"
           aria-selected={activeTab === "categories"}
           onClick={() => setActiveTab("categories")}
-          className={`rounded-md px-4 py-2 text-sm font-semibold transition ${
-            activeTab === "categories"
-              ? "bg-primary-800 text-white"
-              : "bg-white text-slate-700 hover:bg-slate-100"
-          }`}
+          className={`btn ${activeTab === "categories" ? "btn-primary" : "btn-ghost"}`}
         >
           Kategori & Aturan ({categories.length})
         </button>
@@ -61,11 +57,7 @@ export function AdminTabs({
           role="tab"
           aria-selected={activeTab === "users"}
           onClick={() => setActiveTab("users")}
-          className={`rounded-md px-4 py-2 text-sm font-semibold transition ${
-            activeTab === "users"
-              ? "bg-primary-800 text-white"
-              : "bg-white text-slate-700 hover:bg-slate-100"
-          }`}
+          className={`btn ${activeTab === "users" ? "btn-primary" : "btn-ghost"}`}
         >
           Pengguna ({users.length})
         </button>
@@ -74,11 +66,7 @@ export function AdminTabs({
           role="tab"
           aria-selected={activeTab === "audit"}
           onClick={() => setActiveTab("audit")}
-          className={`rounded-md px-4 py-2 text-sm font-semibold transition ${
-            activeTab === "audit"
-              ? "bg-primary-800 text-white"
-              : "bg-white text-slate-700 hover:bg-slate-100"
-          }`}
+          className={`btn ${activeTab === "audit" ? "btn-primary" : "btn-ghost"}`}
         >
           Log Audit Terbaru ({auditLogs.length})
         </button>

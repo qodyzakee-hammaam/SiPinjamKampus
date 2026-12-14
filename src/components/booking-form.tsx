@@ -93,7 +93,7 @@ export function BookingForm({
         </label>
         <button
           type="button"
-          className="justify-self-start rounded border px-3 py-2 disabled:opacity-50"
+          className="btn btn-outline justify-self-start"
           disabled={!selected}
           onClick={() => {
             setCart([...cart, { itemId: selected, quantity: 1 }]);
@@ -228,10 +228,7 @@ export function BookingForm({
           {error}
         </p>
       )}
-      <button
-        disabled={isSubmitting}
-        className="rounded bg-primary-800 p-2 font-medium text-white"
-      >
+      <button disabled={isSubmitting} className="btn btn-primary">
         {isSubmitting
           ? "Mengirim…"
           : draft

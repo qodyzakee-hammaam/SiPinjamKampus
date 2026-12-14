@@ -11,10 +11,7 @@ export default function AccessDeniedPage() {
         Halaman yang Anda buka hanya tersedia untuk peran tertentu di SiPinjam
         Kampus.
       </p>
-      <Link
-        href="/katalog"
-        className="mt-6 w-fit rounded-md bg-primary-800 px-4 py-2.5 text-sm font-semibold text-white hover:bg-primary-900"
-      >
+      <Link href="/katalog" className="btn btn-primary mt-6 w-fit">
         Kembali ke katalog
       </Link>
     </main>

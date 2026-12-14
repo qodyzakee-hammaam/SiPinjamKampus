@@ -15,10 +15,7 @@ export default function GlobalError({ retry }: { retry: () => void }) {
             Halaman belum dapat ditampilkan
           </h1>
           <p>Terjadi gangguan saat memuat halaman. Silakan coba lagi.</p>
-          <button
-            className="w-fit rounded bg-primary-800 px-4 py-2 text-white"
-            onClick={retry}
-          >
+          <button className="btn btn-primary w-fit" onClick={retry}>
             Coba lagi
           </button>
         </main>

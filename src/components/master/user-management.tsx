@@ -187,11 +187,7 @@ export function UserManagement({
             Kelola akun kampus, peran akses, serta status aktif pengguna.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={openCreate}
-          className="inline-flex items-center gap-2 rounded-md bg-primary-800 px-3.5 py-2 text-sm font-semibold text-white hover:bg-primary-900"
-        >
+        <button type="button" onClick={openCreate} className="btn btn-primary">
           <Plus aria-hidden="true" className="size-4" />
           <span>Tambah Pengguna</span>
         </button>
@@ -334,14 +330,14 @@ export function UserManagement({
               <button
                 type="submit"
                 disabled={isPending}
-                className="rounded-md bg-primary-800 px-4 py-2 text-sm font-semibold text-white hover:bg-primary-900 disabled:opacity-60"
+                className="btn btn-primary"
               >
                 {isPending ? "Menyimpan…" : "Simpan Pengguna"}
               </button>
               <button
                 type="button"
                 onClick={() => setShowCreate(false)}
-                className="rounded-md border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                className="btn btn-outline"
               >
                 Batal
               </button>
@@ -485,14 +481,14 @@ export function UserManagement({
               <button
                 type="submit"
                 disabled={isPending}
-                className="rounded-md bg-primary-800 px-4 py-2 text-sm font-semibold text-white hover:bg-primary-900 disabled:opacity-60"
+                className="btn btn-primary"
               >
                 {isPending ? "Menyimpan…" : "Simpan Perubahan"}
               </button>
               <button
                 type="button"
                 onClick={() => setEditing(null)}
-                className="rounded-md border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                className="btn btn-outline"
               >
                 Batal
               </button>
@@ -554,7 +550,7 @@ export function UserManagement({
                       <button
                         type="button"
                         onClick={() => openEdit(user)}
-                        className="inline-flex items-center gap-1 rounded border border-slate-300 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                        className="btn btn-outline btn-sm"
                       >
                         <Edit3 aria-hidden="true" className="size-3.5" />
                         <span>Ubah</span>

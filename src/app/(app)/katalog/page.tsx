@@ -91,9 +91,7 @@ export default async function CatalogPage({
             defaultValue={end}
           />
         </label>
-        <button className="self-end rounded bg-primary-800 px-4 py-2 font-semibold text-white">
-          Terapkan
-        </button>
+        <button className="btn btn-primary self-end">Terapkan</button>
       </form>
       {!valid ? (
         <p role="alert">

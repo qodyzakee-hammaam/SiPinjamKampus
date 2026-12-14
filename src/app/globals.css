@@ -25,8 +25,72 @@ body {
   color: var(--foreground);
   font-family: system-ui, sans-serif;
 }
+
+@layer components {
+  .btn {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-md px-4 py-2.5 text-sm font-semibold transition duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .btn-primary {
+    @apply bg-primary-800 text-white shadow-sm hover:-translate-y-0.5 hover:bg-primary-900 active:translate-y-0;
+  }
+  .btn-outline {
+    @apply border border-slate-300 bg-white text-slate-800 hover:-translate-y-0.5 hover:border-primary-200 hover:bg-primary-50 hover:text-primary-900 active:translate-y-0;
+  }
+  .btn-danger {
+    @apply border border-red-300 bg-white text-red-800 hover:-translate-y-0.5 hover:bg-red-50 active:translate-y-0;
+  }
+  .btn-warning {
+    @apply border border-amber-300 bg-amber-50 text-amber-900 hover:-translate-y-0.5 hover:bg-amber-100 active:translate-y-0;
+  }
+  .btn-ghost {
+    @apply text-slate-700 hover:bg-slate-100;
+  }
+  .btn-sm {
+    @apply min-h-11 px-3 py-1.5 text-xs;
+  }
+}
+
+@keyframes landing-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.landing-enter {
+  animation: landing-rise 600ms ease-out both;
+}
+
+.landing-enter-delay {
+  animation-delay: 120ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn {
+    transition: none;
+  }
+  .btn:hover {
+    transform: none;
+  }
+  .landing-enter {
+    animation: none;
+  }
+}
+
 @media print {
-  body:has(.handover-receipt) :is(header, aside, nav, #mobile-navigation) { display: none !important; }
-  body:has(.handover-receipt) div:has(> #main-content) { display: block; padding: 0; }
-  .handover-receipt { max-width: none; border: 0; }
+  body:has(.handover-receipt) :is(header, aside, nav, #mobile-navigation) {
+    display: none !important;
+  }
+  body:has(.handover-receipt) div:has(> #main-content) {
+    display: block;
+    padding: 0;
+  }
+  .handover-receipt {
+    max-width: none;
+    border: 0;
+  }
 }
