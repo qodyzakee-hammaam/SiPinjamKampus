@@ -78,7 +78,7 @@ export default function Home() {
       <main>
         <section className="flex min-h-[calc(100svh-4.75rem)] items-center border-b border-primary-100 bg-linear-to-b from-primary-50/70 to-white">
           <div className="mx-auto grid w-full max-w-6xl gap-10 px-5 py-12 sm:px-8 lg:grid-cols-[1.02fr_1fr] lg:items-center lg:gap-14 lg:py-16">
-            <div className="landing-enter">
+            <div className="landing-enter min-w-0">
               <p className="text-sm font-semibold tracking-wide text-primary-800 uppercase">
                 Layanan fasilitas kampus
               </p>
@@ -119,7 +119,7 @@ export default function Home() {
             </div>
 
             <div
-              className="landing-enter landing-enter-delay"
+              className="landing-enter landing-enter-delay min-w-0"
               aria-hidden="true"
             >
               <div className="rounded-2xl border border-primary-100 bg-white p-4 shadow-xl shadow-primary-900/10 sm:p-5">
