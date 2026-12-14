@@ -45,7 +45,12 @@ export async function uploadStorageFile(
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ type: "verify", pathname }),
       });
-      if (!verified.ok) throw new Error("Verifikasi berkas gagal.");
+      if (!verified.ok) {
+        const payload = (await verified.json().catch(() => null)) as {
+          error?: string;
+        } | null;
+        throw new Error(payload?.error ?? "Verifikasi berkas gagal.");
+      }
       return (await verified.json()).url;
     }
     const pathname = `${policy.folder}/${sanitizeFilename(file.name)}`;

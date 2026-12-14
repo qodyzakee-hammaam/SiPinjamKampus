@@ -1,6 +1,7 @@
 import { handleUpload, type HandleUploadBody } from "@vercel/blob/client";
 import { AuthorizationError } from "@/lib/auth/rbac";
 import { requireApiRole } from "@/lib/auth/session";
+import { isRateLimited, RateLimitUnavailableError } from "@/lib/rate-limit";
 import {
   getStorageDriver,
   getMimeTypeFromKey,
@@ -31,7 +32,19 @@ export async function handlePrivateUpload(
       return new Response(null, { status: 404 });
     const body: HandleUploadBody | { type: "verify"; pathname: string } =
       await request.json();
-    if (body.type === "verify") {
+    const verify = body.type === "verify";
+    if (!verify && body.type !== "blob.generate-client-token") {
+      return new Response(null, { status: 400 });
+    }
+    if (
+      await isRateLimited(verify ? "blob-verify" : "blob-upload", user.id, 20)
+    ) {
+      return Response.json(
+        { error: "Terlalu banyak unggahan. Coba lagi dalam satu menit." },
+        { status: 429 },
+      );
+    }
+    if (verify) {
       if (owner(body.pathname) !== user.id)
         return new Response(null, { status: 403 });
       const contentType = getMimeTypeFromKey(body.pathname);
@@ -45,8 +58,6 @@ export async function handlePrivateUpload(
         return new Response(null, { status: 422 });
       return Response.json({ url: sign(body.pathname) });
     }
-    if (body.type !== "blob.generate-client-token")
-      return new Response(null, { status: 400 });
     return Response.json(
       await handleUpload({
         request,
@@ -66,6 +77,9 @@ export async function handlePrivateUpload(
       }),
     );
   } catch (error) {
+    if (error instanceof RateLimitUnavailableError) {
+      return Response.json({ error: error.message }, { status: 503 });
+    }
     return Response.json(
       { error: "Gagal memproses berkas." },
       { status: error instanceof AuthorizationError ? error.status : 400 },

@@ -1,5 +1,11 @@
 import { compare } from "bcryptjs";
+import { CredentialsSignin } from "@auth/core/errors";
 import { z } from "zod";
+import {
+  clientIdentifier,
+  isRateLimited,
+  RateLimitUnavailableError,
+} from "@/lib/rate-limit";
 import { db } from "../db";
 
 const credentials = z.object({
@@ -7,7 +13,13 @@ const credentials = z.object({
   password: z.string().min(1).max(1024),
 });
 
-export async function authenticate(input: unknown) {
+class LoginAttemptError extends CredentialsSignin {
+  constructor(public code: "rate_limited" | "temporarily_unavailable") {
+    super();
+  }
+}
+
+export async function authenticate(input: unknown, request: Request) {
   const parsed = credentials.safeParse(input);
   if (!parsed.success) return null;
   const { email, password } = parsed.data;
@@ -17,6 +29,23 @@ export async function authenticate(input: unknown) {
     .map((s) => s.trim())
     .filter(Boolean);
   if (domains.length && !domains.includes(email.split("@")[1])) return null;
+
+  // Shared by the login form and the Auth.js credentials callback.
+  const ip = clientIdentifier(request.headers, email);
+  try {
+    if (
+      (await isRateLimited("login-email", email, 10)) ||
+      (await isRateLimited("login-ip", ip, 60))
+    ) {
+      throw new LoginAttemptError("rate_limited");
+    }
+  } catch (error) {
+    if (error instanceof RateLimitUnavailableError) {
+      throw new LoginAttemptError("temporarily_unavailable");
+    }
+    throw error;
+  }
+
   const user = await db.user.findUnique({
     where: { email },
     select: {

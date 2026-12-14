@@ -1,9 +1,15 @@
 import { hash } from "bcryptjs";
-import { afterAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import { authenticate } from "@/lib/auth/credentials";
 import { db } from "@/lib/db";
+import * as rateLimit from "@/lib/rate-limit";
 
 const tempEmails: string[] = [];
+const request = new Request("http://localhost/api/auth/callback/credentials", {
+  headers: { "x-forwarded-for": "203.0.113.7" },
+});
+
+afterEach(() => vi.restoreAllMocks());
 
 afterAll(async () => {
   if (tempEmails.length > 0) {
@@ -15,28 +21,51 @@ afterAll(async () => {
 describe("credentials authentication", () => {
   it("authenticates an active seeded user with matching password", async () => {
     const password = process.env.SEED_PASSWORD!;
-    const user = await authenticate({
-      email: "  PEMINJAM1@kampus.ac.id ",
-      password,
-    });
+    const user = await authenticate(
+      { email: "  PEMINJAM1@kampus.ac.id ", password },
+      request,
+    );
     expect(user).toMatchObject({
       email: "peminjam1@kampus.ac.id",
       role: "BORROWER",
     });
   });
 
+  it("refuses valid credentials once the account or IP budget is exhausted", async () => {
+    const check = vi
+      .spyOn(rateLimit, "isRateLimited")
+      .mockResolvedValueOnce(true);
+    const input = {
+      email: "  PEMINJAM1@kampus.ac.id ",
+      password: process.env.SEED_PASSWORD!,
+    };
+    await expect(authenticate(input, request)).rejects.toMatchObject({
+      code: "rate_limited",
+    });
+    expect(check).toHaveBeenCalledWith(
+      "login-email",
+      "peminjam1@kampus.ac.id",
+      10,
+    );
+    check.mockClear().mockResolvedValueOnce(false).mockResolvedValueOnce(true);
+    await expect(authenticate(input, request)).rejects.toMatchObject({
+      code: "rate_limited",
+    });
+    expect(check).toHaveBeenCalledWith("login-ip", "203.0.113.7", 60);
+  });
+
   it("rejects wrong password or malformed payload", async () => {
     expect(
-      await authenticate({
-        email: "peminjam1@kampus.ac.id",
-        password: "wrong-password",
-      }),
+      await authenticate(
+        { email: "peminjam1@kampus.ac.id", password: "wrong-password" },
+        request,
+      ),
     ).toBeNull();
     expect(
-      await authenticate({
-        email: "not-an-email",
-        password: "anything",
-      }),
+      await authenticate(
+        { email: "not-an-email", password: "anything" },
+        request,
+      ),
     ).toBeNull();
   });
 
@@ -55,7 +84,7 @@ describe("credentials authentication", () => {
     });
 
     expect(
-      await authenticate({ email, password: "password-uji-1234" }),
+      await authenticate({ email, password: "password-uji-1234" }, request),
     ).toBeNull();
   });
 
@@ -76,7 +105,7 @@ describe("credentials authentication", () => {
         },
       });
       expect(
-        await authenticate({ email, password: "password-uji-1234" }),
+        await authenticate({ email, password: "password-uji-1234" }, request),
       ).toBeNull();
     } finally {
       if (prev === undefined) delete process.env.ALLOWED_EMAIL_DOMAINS;

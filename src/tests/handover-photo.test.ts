@@ -9,7 +9,9 @@ import { checkRoleAccess } from "@/lib/auth/rbac";
 import { get } from "@vercel/blob";
 import { getPayloadFromClientToken } from "@vercel/blob/client";
 import { POST as privateUpload } from "@/app/api/blob/handover-photo/route";
+import { POST as documentUpload } from "@/app/api/blob/document/route";
 import { isHandoverPhotoForOfficer } from "@/lib/storage/handover-photo";
+import * as rateLimit from "@/lib/rate-limit";
 
 const findHandover = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/db", () => ({ db: { handover: { findFirst: findHandover } } }));
@@ -19,6 +21,7 @@ vi.mock("@vercel/blob", () => ({ get: vi.fn() }));
 afterEach(() => {
   vi.unstubAllEnvs();
   vi.resetAllMocks();
+  vi.restoreAllMocks();
 });
 
 it("checks photo contents, signs the upload for the officer, and restricts downloads to participants", async () => {
@@ -154,3 +157,35 @@ it("issues a private, immutable, size-limited token and signs only verified phot
       ).toBe(true);
   }
 });
+
+it.each([
+  [documentUpload, `documents/staff/${crypto.randomUUID()}.pdf`],
+  [privateUpload, `handovers/staff/${crypto.randomUUID()}.png`],
+])(
+  "rate limits private token issuance and verification before accessing Blob",
+  async (upload, pathname) => {
+    vi.stubEnv("STORAGE_DRIVER", "vercel-blob");
+    vi.stubEnv("LOAN_BLOB_READ_WRITE_TOKEN", "vercel_blob_rw_private_test");
+    vi.mocked(requireApiRole).mockResolvedValue({
+      role: "OFFICER",
+      id: "staff",
+    });
+    vi.spyOn(rateLimit, "isRateLimited").mockResolvedValue(true);
+    for (const body of [
+      {
+        type: "blob.generate-client-token",
+        payload: { pathname, multipart: false },
+      },
+      { type: "verify", pathname },
+    ]) {
+      const response = await upload(
+        new Request("http://localhost", {
+          method: "POST",
+          body: JSON.stringify(body),
+        }),
+      );
+      expect(response.status).toBe(429);
+    }
+    expect(get).not.toHaveBeenCalled();
+  },
+);

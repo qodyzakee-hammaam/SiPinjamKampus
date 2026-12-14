@@ -1,8 +1,8 @@
 import { handleUpload, type HandleUploadBody } from "@vercel/blob/client";
 import { NextResponse } from "next/server";
-import { AuthorizationError, isRoleAllowed } from "@/lib/auth/rbac";
+import { AuthorizationError } from "@/lib/auth/rbac";
 import { requireApiRole } from "@/lib/auth/session";
-import { isRateLimited } from "@/lib/rate-limit";
+import { isRateLimited, RateLimitUnavailableError } from "@/lib/rate-limit";
 import { getStorageDriver, UPLOAD_POLICIES } from "@/lib/storage/config";
 
 export async function GET() {
@@ -48,9 +48,10 @@ export async function POST(request: Request) {
       );
     }
 
+    const policy = UPLOAD_POLICIES["item-photo"];
     const user =
       body.type === "blob.generate-client-token"
-        ? await requireApiRole()
+        ? await requireApiRole(...policy.allowedRoles)
         : null;
 
     if (user && (await isRateLimited("blob-upload", user.id, 20))) {
@@ -78,13 +79,6 @@ export async function POST(request: Request) {
         if (scopeValue !== "item-photo") {
           throw new Error("Cakupan unggahan tidak valid.");
         }
-        const policy = UPLOAD_POLICIES[scopeValue];
-        if (!isRoleAllowed(user.role, policy.allowedRoles)) {
-          throw new AuthorizationError(
-            403,
-            "Anda tidak berwenang mengunggah jenis berkas ini.",
-          );
-        }
         if (!/^items\/[a-z0-9._-]+$/.test(pathname))
           throw new Error("Lokasi foto tidak valid.");
         return {
@@ -107,11 +101,11 @@ export async function POST(request: Request) {
         { status: error.status },
       );
     }
+    if (error instanceof RateLimitUnavailableError) {
+      return NextResponse.json({ error: error.message }, { status: 503 });
+    }
     return NextResponse.json(
-      {
-        error:
-          error instanceof Error ? error.message : "Gagal memproses unggahan.",
-      },
+      { error: "Gagal memproses unggahan." },
       { status: 400 },
     );
   }

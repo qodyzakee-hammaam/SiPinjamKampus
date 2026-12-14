@@ -1,9 +1,7 @@
 "use server";
 
-import { AuthError } from "next-auth";
-import { headers } from "next/headers";
+import { AuthError, CredentialsSignin } from "next-auth";
 import { signIn, signOut } from "@/auth";
-import { clientIdentifier, isRateLimited } from "@/lib/rate-limit";
 
 function getSafeCallbackUrl(rawValue: FormDataEntryValue | null): string {
   if (typeof rawValue !== "string") return "/katalog";
@@ -23,17 +21,6 @@ export async function login(_previousError: string, formData: FormData) {
     return "Email kampus dan kata sandi wajib diisi.";
   }
 
-  const requestHeaders = await headers();
-  const ip = clientIdentifier(requestHeaders, email.toLowerCase());
-  // Per-account limit stops brute force; the looser per-IP limit stops spraying
-  // across accounts without locking out a whole campus NAT.
-  if (
-    (await isRateLimited("login-email", email.toLowerCase(), 10)) ||
-    (await isRateLimited("login-ip", ip, 60))
-  ) {
-    return "Terlalu banyak percobaan masuk. Coba lagi dalam satu menit.";
-  }
-
   try {
     await signIn("credentials", {
       email,
@@ -43,9 +30,16 @@ export async function login(_previousError: string, formData: FormData) {
     return "";
   } catch (error) {
     if (!(error instanceof AuthError)) throw error;
-    return error.type === "CredentialsSignin"
-      ? "Email atau kata sandi tidak sesuai, atau akun tidak aktif."
-      : "Gagal masuk. Silakan coba lagi.";
+    if (error instanceof CredentialsSignin) {
+      if (error.code === "rate_limited") {
+        return "Terlalu banyak percobaan masuk. Coba lagi dalam satu menit.";
+      }
+      if (error.code === "temporarily_unavailable") {
+        return "Layanan masuk sementara tidak tersedia. Silakan coba lagi.";
+      }
+      return "Email atau kata sandi tidak sesuai, atau akun tidak aktif.";
+    }
+    return "Gagal masuk. Silakan coba lagi.";
   }
 }
 
