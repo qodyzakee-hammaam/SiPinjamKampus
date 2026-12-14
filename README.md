@@ -20,11 +20,14 @@ Buka http://localhost:3000. Kotak surat pengembangan: http://localhost:8025. See
 
 Jalankan `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, lalu `npm run test:e2e`. Tes integrasi dan E2E memakai database uji yang sudah diisi dengan `npm run db:setup`; keduanya membuat data. CI menyediakan PostgreSQL 16 dan Mailpit, serta menjalankan Playwright dengan Chromium. Di luar CI gunakan Google Chrome atau jalankan `npx playwright install chromium` dan gunakan `CI=1 npm run test:e2e`.
 
-## Preview
+## Production
 
 Untuk Neon, pilih branch dan database di menu **Connect**. Salin URL dengan **Connection pooling** aktif (host `-pooler`) ke `DATABASE_URL` untuk aplikasi. Matikan pooling, lalu salin URL langsung dari database yang sama ke `DIRECT_URL` untuk migrasi Prisma. Pertahankan parameter TLS dari Neon. Untuk pengembangan dengan Neon, simpan kedua URL di `.env.local`; nilainya didahulukan dari `.env` lokal Docker.
 
-Hubungkan repo ke Vercel dan Neon; atur `DATABASE_URL` dan `DIRECT_URL` terpisah untuk Preview dan Production. `npm run vercel-build` menerapkan migrasi sebelum build. Simpan rahasia di pengaturan environment Vercel; jangan menyalin kredensial pengembangan ke Production. Fase 0 baru lulus setelah CI hijau dan URL Preview terbukti dapat dibuka.
+Push ke `main` memicu Vercel Production. `npm run vercel-build` menerapkan migrasi
+sebelum build. Simpan rahasia di pengaturan environment Vercel; jangan menyalin
+kredensial pengembangan ke Production. Siapkan admin pertama dan periksa rilis
+mengikuti [runbook](docs/RUNBOOK.md).
 
 ## Panduan singkat per peran
 
@@ -47,4 +50,3 @@ Alur status: `PENDING → APPROVED → CHECKED_OUT → RETURNED`, dengan cabang 
 
 Health check untuk monitoring: `GET /api/health` mengembalikan 200 `{"status":"ok"}` bila
 database dapat dijangkau, atau 503 tanpa membocorkan detail koneksi.
-

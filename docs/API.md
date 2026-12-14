@@ -20,15 +20,18 @@ Kode status: `400` validasi, `401` sesi tidak ada, `403` peran tidak berwenang,
 | Rute | Metode | Akses | Keterangan |
 |---|---|---|---|
 | `/api/auth/[...nextauth]` | GET, POST | publik | Handler Auth.js (login, logout, sesi) |
-| `/api/health` | GET | publik | `{status:"ok"}` 200 bila `SELECT 1` berhasil, `{status:"unavailable"}` 503 tanpa detail koneksi. `Cache-Control: no-store` |
+| `/api/health` | GET | publik | `{status:"ok"}` 200 bila `SELECT 1` berhasil dalam 3 detik, `{status:"unavailable"}` 503 tanpa detail koneksi. `Cache-Control: no-store` |
 | `/api/cron/daily` | GET | `Authorization: Bearer $CRON_SECRET` | Pengingat, penandaan OVERDUE, no-show, retry email. Idempoten; `maxDuration` 60 detik |
 | `/api/blob` | GET | semua peran | Driver penyimpanan aktif (`local`/`vercel-blob`) |
-| `/api/blob` | POST | petugas/admin | `handleUpload` Vercel Blob untuk foto inventaris. Token dibatasi tipe `image/jpeg|png|webp`, path `items/<slug>`, dan kuota 20 unggahan/menit per pengguna |
+| `/api/blob` | POST | petugas/admin | `handleUpload` Vercel Blob untuk foto inventaris. Token dibatasi tipe `image/jpeg|png|webp` dan path `items/<slug>` |
 | `/api/blob/document` | POST | semua peran | Token unggah PDF pendukung (maks. 5 MB) ke store Blob privat |
 | `/api/blob/handover-photo` | POST | petugas/admin | Token unggah foto serah terima (maks. 5 foto, 5 MB/foto) |
 | `/api/blob/local` | POST | semua peran | Unggah lokal saat `STORAGE_DRIVER=local` (dev) |
 | `/api/uploads/[...key]` | GET | sesuai pemilik/peran | Unduh dokumen pinjaman dan foto serah terima. Referensi ditandatangani `AUTH_SECRET`; pemilik dan petugas/penyetuju/admin yang berhak dapat mengakses |
 | `/api/laporan/peminjaman` | GET | petugas/admin | CSV peminjaman. Query: `from`, `to` (`yyyy-MM-dd`, WIB). `Cache-Control: private, no-store` |
+
+Ketiga penerbit token unggah Blob memakai kuota bersama 20 token per pengguna per
+menit. Verifikasi PDF dan foto privat memiliki kuota terpisah 20 per menit.
 
 ### Contoh
 
@@ -48,8 +51,8 @@ curl -sS -b cookies.txt -o peminjaman.csv \
 
 | Action | Berkas | Peran | Ringkas |
 |---|---|---|---|
-| `login`, `logout` | `src/app/login/actions.ts` | publik | Login dibatasi 10 percobaan/menit per IP |
-| `submitLoanAction` | `src/server/actions/booking.ts` | semua | Ajukan pinjaman; transaksi Serializable menjaga stok |
+| `login`, `logout` | `src/app/login/actions.ts` | publik | Login dibatasi 10 percobaan/menit per akun dan 60 percobaan/menit per IP di Auth.js |
+| `submitLoanAction` | `src/server/actions/booking.ts` | semua | Ajukan pinjaman; penguncian baris inventaris dalam transaksi menjaga stok |
 | `cancelLoanAction` | `src/server/actions/booking.ts` | pemilik | Batal sebelum `CHECKED_OUT` |
 | `decideLoanAction` | `src/server/actions/booking.ts` | penyetuju/admin | Setujui, tolak, minta revisi |
 | `handoverAction` | `src/server/actions/handover.ts` | petugas/admin | Serah terima dan pengembalian |

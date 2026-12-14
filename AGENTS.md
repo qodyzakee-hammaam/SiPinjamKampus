@@ -332,11 +332,11 @@ Centang `[x]` saat selesai.
 - [x] Prisma terpasang, migrasi awal dari skema bagian 3
 - [x] Seed: 1 admin, 1 petugas, 1 penyetuju, 3 peminjam, 4 kategori, ±15 barang contoh
 - [x] CI GitHub Actions (lint, typecheck, test, build)
-- [ ] Proyek Vercel terhubung ke repo; database Neon untuk Production dan Preview (terpisah) terpasang; env vars diisi
+- [x] Proyek Vercel terhubung ke repo dan Neon Production. Preview dilewati sesuai keputusan pemilik di `docs/DECISIONS.md`.
 - [x] `postinstall: prisma generate`, skrip `vercel-build`, `vercel.json` (region, crons), Prisma Client singleton
 - [x] `README.md` cara menjalankan lokal dalam ≤ 5 perintah
 
-**DoD**: `docker compose up -d db mailpit` + `npm run dev` menampilkan halaman awal; CI hijau; Preview Deployment di Vercel berhasil terbuka.
+**DoD**: `docker compose up -d db mailpit` + `npm run dev` menampilkan halaman awal; CI hijau; deployment Vercel Production dapat dibuka.
 
 ### Fase 1 — Autentikasi & RBAC
 - [x] Halaman login/logout, sesi, middleware proteksi rute
@@ -405,7 +405,7 @@ Centang `[x]` saat selesai.
 - [x] Indeks DB ditinjau dengan `EXPLAIN` pada kueri ketersediaan
 - [x] Strategi backup/restore (fitur backup/PITR penyedia DB + skrip `pg_dump` cadangan) terdokumentasi di `docs/RUNBOOK.md`
 - [ ] Health check `/api/health`; konfigurasi produksi Vercel (env, domain, region dekat DB)
-- [ ] Smoke test pasca-deploy (bagian 12.8) lulus di Preview dan Production
+- [ ] Smoke test pasca-deploy di Production lulus (bagian 12.8)
 - [x] `docs/API.md`, `README.md`, panduan pengguna singkat per peran
 - [ ] Rilis `v1.0.0` + `CHANGELOG.md`, promosikan ke Production
 
@@ -442,12 +442,12 @@ Proyek dianggap **selesai** bila semua poin berikut benar:
 
 - [ ] Semua fitur MVP di PRD bagian 5.1 berfungsi dan dapat didemokan dari data seed.
 - [ ] Semua user story US-01 s.d. US-09 lulus kriteria penerimaannya.
-- [ ] Semua invarian bagian 4 memiliki tes otomatis yang lulus.
-- [ ] `npm run lint`, `npm run typecheck`, `npm test`, `npm run test:e2e`, dan `npm run build` seluruhnya hijau.
+- [x] Semua invarian bagian 4 memiliki tes otomatis yang lulus.
+- [x] `npm run lint`, `npm run typecheck`, `npm test`, `npm run test:e2e`, dan `npm run build` seluruhnya hijau.
 - [ ] Aplikasi ter-deploy di Vercel (Production), lolos smoke test, dan dev lokal berjalan mengikuti README.
 - [ ] Tidak ada rahasia di repositori; `.env.example` lengkap.
-- [ ] Dokumentasi lengkap: README, API, RUNBOOK, DECISIONS, CHANGELOG.
-- [ ] Tidak ada TODO/FIXME tersisa tanpa tiket tercatat di `docs/DECISIONS.md`.
+- [x] Dokumentasi lengkap: README, API, RUNBOOK, DECISIONS, CHANGELOG.
+- [x] Tidak ada TODO/FIXME tersisa tanpa tiket tercatat di `docs/DECISIONS.md`.
 
 ---
 

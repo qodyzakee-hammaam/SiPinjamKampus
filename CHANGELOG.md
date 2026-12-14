@@ -1,14 +1,12 @@
 # Changelog
 
-## Fase 9 — Keamanan, kinerja dan rilis (kode selesai, deploy tertunda)
+## Fase 9 — Keamanan, kinerja dan rilis
 
-- Health check `GET /api/health` (200/503, `no-store`, tanpa detail koneksi) dan header keamanan `next.config.ts`: HSTS, `X-Frame-Options: DENY`, `nosniff`, Referrer-Policy, Permissions-Policy, serta CSP produksi yang mengizinkan gambar Vercel Blob. CSP hanya diterapkan di produksi agar HMR lokal tetap jalan.
-- Rate limit Upstash sliding window: login 10 percobaan/menit per akun dan 60/menit per IP, unggah 20/menit per pengguna. Nonaktif bila environment Upstash kosong, sehingga pengembangan lokal tidak terhambat.
-- `docs/API.md`, `docs/RUNBOOK.md` (deploy, cron, rollback, rotasi secret, backup/restore Neon + `pg_dump`, review indeks) dan panduan per peran di `README.md`.
-- Review indeks dengan `EXPLAIN (ANALYZE, BUFFERS)`: kueri ketersediaan memakai `Loan_status_pickupAt_dueAt_idx` dan `LoanItem_itemId_idx`, tanpa sequential scan.
-- Verifikasi lokal pada PostgreSQL 16 (cluster embedded, tanpa Docker): `npm run lint`, `npm run typecheck`, `npm run build`, 65 tes unit/integrasi dan 19 tes E2E lulus, termasuk dengan rate limit Upstash aktif. `GET /api/health` 200 dan semua header keamanan terpasang di build produksi.
-- E2E menemukan dan memperbaiki satu cacat: limit login per-IP mengunci semua pengguna di balik satu IP (NAT kampus). Sekarang 10/menit per akun + 60/menit per IP.
-- Tertunda (butuh kredensial/deploy): koneksi project Vercel + Neon untuk Production/Preview, smoke test pasca-deploy, promosi `v1.0.0` ke Production.
+- Health check `GET /api/health` (200/503, batas 3 detik, `no-store`) dan header keamanan Production, termasuk CSP yang mendukung unggah Blob langsung dari browser.
+- Upstash membatasi masuk pada jalur bersama Auth.js dan seluruh penerbit token Blob. Verifikasi privat punya kuota terpisah.
+- `docs/API.md`, `docs/RUNBOOK.md` dan panduan per peran di `README.md` diperbarui. Uji `pg_dump`/`pg_restore` ke database lokal terpisah berhasil. `EXPLAIN (ANALYZE, BUFFERS)` dengan 15.000 pinjaman sintetis memakai indeks peminjaman dan barang.
+- Lint, typecheck, build, 71 tes unit/integrasi dan 20 tes browser lulus. Cakupan baris service bisnis 93,67%; `npm audit` melaporkan 0 kerentanan. Prisma tetap 7.10.1, versi stabil terbaru.
+- Penerimaan akhir menunggu verifikasi DNS pengirim Resend, bukti email masuk, dan konfirmasi retensi backup Production 30 hari. Lihat `docs/DECISIONS.md`.
 
 ## Fase 8 — Laporan dan aksesibilitas
 - Riwayat per barang dan unduhan CSV untuk petugas/admin, pesan pemulihan dan halaman 404 berbahasa Indonesia.
