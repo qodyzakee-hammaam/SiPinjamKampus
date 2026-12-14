@@ -6,7 +6,18 @@ afterAll(() => db.$disconnect());
 
 it("provides the four campus roles and a usable hashed seed password", async () => {
   const users = await db.user.findMany({
-    where: { email: { in: ["admin", "penyetuju", "petugas", "peminjam1", "peminjam2", "peminjam3"].map(name => `${name}@kampus.ac.id`) } },
+    where: {
+      email: {
+        in: [
+          "admin",
+          "penyetuju",
+          "petugas",
+          "peminjam1",
+          "peminjam2",
+          "peminjam3",
+        ].map((name) => `${name}@kampus.ac.id`),
+      },
+    },
   });
   expect(users.map((user) => user.role).sort()).toEqual([
     "ADMIN",
@@ -22,7 +33,19 @@ it("provides the four campus roles and a usable hashed seed password", async () 
 });
 
 it("loads the specified category rules and fifteen example items", async () => {
-  const categories = await db.category.findMany({ where: { name: { in: ["Audio/Visual", "Elektronik", "Peralatan Umum", "Perlengkapan Acara"] } }, orderBy: { name: "asc" } });
+  const categories = await db.category.findMany({
+    where: {
+      name: {
+        in: [
+          "Audio/Visual",
+          "Elektronik",
+          "Peralatan Umum",
+          "Perlengkapan Acara",
+        ],
+      },
+    },
+    orderBy: { name: "asc" },
+  });
   expect(
     categories.map((c) => [
       c.name,
@@ -34,8 +57,10 @@ it("loads the specified category rules and fifteen example items", async () => {
   ).toEqual([
     ["Audio/Visual", 3, 3, true, true],
     ["Elektronik", 3, 2, true, true],
-    ["Peralatan Umum", 2, 5, false, false],
-    ["Perlengkapan Acara", 5, 20, false, false],
+    ["Peralatan Umum", 2, 5, true, false],
+    ["Perlengkapan Acara", 5, 20, true, false],
   ]);
-  expect(await db.item.count({ where: { id: { startsWith: "seed-" } } })).toBe(15);
+  expect(await db.item.count({ where: { id: { startsWith: "seed-" } } })).toBe(
+    15,
+  );
 });

@@ -6,28 +6,28 @@ const categories = [
     name: "Elektronik",
     days: 3,
     limit: 2,
-    approval: true,
+    document: true,
     items: ["Laptop", "Kamera", "Tablet", "Pengisi daya laptop"],
   },
   {
     name: "Audio/Visual",
     days: 3,
     limit: 3,
-    approval: true,
+    document: true,
     items: ["Proyektor", "Layar proyektor", "Pengeras suara", "Mikrofon"],
   },
   {
     name: "Perlengkapan Acara",
     days: 5,
     limit: 20,
-    approval: false,
+    document: false,
     items: ["Kursi lipat", "Meja lipat", "Tenda", "Papan acara"],
   },
   {
     name: "Peralatan Umum",
     days: 2,
     limit: 5,
-    approval: false,
+    document: false,
     items: ["Kabel roll", "Tangga lipat", "Troli"],
   },
 ];
@@ -61,7 +61,7 @@ async function seed() {
         update: {},
       });
     }
-    for (const { name, days, limit, approval, items } of categories) {
+    for (const { name, days, limit, document, items } of categories) {
       const category = await tx.category.upsert({
         where: { name },
         update: {},
@@ -69,8 +69,8 @@ async function seed() {
           name,
           maxDurationDays: days,
           maxQuantity: limit,
-          requiresApproval: approval,
-          requiresDocument: approval,
+          requiresApproval: true,
+          requiresDocument: document,
         },
       });
       for (const item of items) {

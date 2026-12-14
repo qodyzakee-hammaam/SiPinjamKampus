@@ -471,8 +471,10 @@ Seed kategori awal:
 |---|:-:|:-:|:-:|:-:|
 | Elektronik | 3 | 2 | Ya | Ya |
 | Audio/Visual | 3 | 3 | Ya | Ya |
-| Perlengkapan Acara | 5 | 20 | Tidak | Tidak |
-| Peralatan Umum | 2 | 5 | Tidak | Tidak |
+| Perlengkapan Acara | 5 | 20 | Ya | Tidak |
+| Peralatan Umum | 2 | 5 | Ya | Tidak |
+
+Semua kategori wajib persetujuan agar tidak ada peminjaman yang lolos tanpa keputusan petugas/penyetuju (keputusan pemilik proyek, lihat `docs/DECISIONS.md`). Admin masih dapat mematikan persetujuan per kategori lewat menu Administrasi.
 
 ---
 

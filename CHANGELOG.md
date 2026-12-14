@@ -1,5 +1,11 @@
 # Changelog
 
+## Wajib persetujuan untuk semua kategori
+
+- Semua kategori kini `requiresApproval = true`, sehingga setiap pengajuan peminjaman masuk `PENDING` dan menunggu keputusan penyetuju/admin. Sebelumnya kategori Perlengkapan Acara dan Peralatan Umum langsung `APPROVED` tanpa persetujuan.
+- Migrasi `20261214000100_require_approval_for_all_categories` memperbarui kategori yang sudah ada; seed baru membuat semua kategori wajib persetujuan. Dokumen pendukung tetap hanya wajib untuk Elektronik dan Audio/Visual. Admin masih dapat mematikan persetujuan per kategori.
+- Tes seed dan E2E peminjaman disesuaikan (`Menunggu persetujuan`, filter `PENDING`).
+
 ## Perbaikan pendaftaran dan login
 
 - Kesalahan tak terduga di service kini dicatat ke log server (`Unhandled service error`), sedangkan pengguna tetap melihat pesan umum. Sebelumnya penyebabnya tidak terlihat di terminal.
