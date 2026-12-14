@@ -1,14 +1,18 @@
 import { Prisma } from "@/generated/prisma/client";
+import { CACHE_KEYS, cached, invalidateCache } from "@/lib/cache";
 import { db } from "@/lib/db";
+import { bumpSyncVersion } from "@/lib/realtime-sync";
 import { categorySchema } from "@/lib/validators/category";
 import { recordAuditLog } from "@/server/services/audit-service";
 import { fromZodError, ServiceError } from "@/server/services/errors";
 
 export async function listCategories() {
-  return db.category.findMany({
-    orderBy: { name: "asc" },
-    include: { _count: { select: { items: true } } },
-  });
+  return cached(CACHE_KEYS.categoriesList, 120, () =>
+    db.category.findMany({
+      orderBy: { name: "asc" },
+      include: { _count: { select: { items: true } } },
+    }),
+  );
 }
 
 export async function createCategory(actorId: string, rawInput: unknown) {
@@ -16,7 +20,7 @@ export async function createCategory(actorId: string, rawInput: unknown) {
   if (!parsed.success) throw fromZodError(parsed.error);
 
   try {
-    return await db.$transaction(async (tx) => {
+    const result = await db.$transaction(async (tx) => {
       const created = await tx.category.create({
         data: parsed.data,
       });
@@ -35,6 +39,15 @@ export async function createCategory(actorId: string, rawInput: unknown) {
       });
       return created;
     });
+    await Promise.all([
+      invalidateCache(
+        CACHE_KEYS.categoriesList,
+        CACHE_KEYS.bookableItems,
+        CACHE_KEYS.managementItems,
+      ),
+      bumpSyncVersion("inventory", "admin"),
+    ]);
+    return result;
   } catch (error) {
     if (
       error instanceof Prisma.PrismaClientKnownRequestError &&
@@ -58,12 +71,16 @@ export async function updateCategory(
   if (!parsed.success) throw fromZodError(parsed.error);
 
   try {
-    return await db.$transaction(async (tx) => {
+    const result = await db.$transaction(async (tx) => {
       const existing = await tx.category.findUnique({ where: { id } });
       if (!existing) {
-        throw new ServiceError("CATEGORY_NOT_FOUND", "Kategori tidak ditemukan.", {
-          status: 404,
-        });
+        throw new ServiceError(
+          "CATEGORY_NOT_FOUND",
+          "Kategori tidak ditemukan.",
+          {
+            status: 404,
+          },
+        );
       }
 
       const updated = await tx.category.update({
@@ -96,6 +113,15 @@ export async function updateCategory(
 
       return updated;
     });
+    await Promise.all([
+      invalidateCache(
+        CACHE_KEYS.categoriesList,
+        CACHE_KEYS.bookableItems,
+        CACHE_KEYS.managementItems,
+      ),
+      bumpSyncVersion("inventory", "admin"),
+    ]);
+    return result;
   } catch (error) {
     if (
       error instanceof Prisma.PrismaClientKnownRequestError &&
@@ -111,15 +137,19 @@ export async function updateCategory(
 }
 
 export async function deleteCategory(actorId: string, id: string) {
-  return db.$transaction(async (tx) => {
+  await db.$transaction(async (tx) => {
     const existing = await tx.category.findUnique({
       where: { id },
       include: { _count: { select: { items: true } } },
     });
     if (!existing) {
-      throw new ServiceError("CATEGORY_NOT_FOUND", "Kategori tidak ditemukan.", {
-        status: 404,
-      });
+      throw new ServiceError(
+        "CATEGORY_NOT_FOUND",
+        "Kategori tidak ditemukan.",
+        {
+          status: 404,
+        },
+      );
     }
     if (existing._count.items > 0) {
       throw new ServiceError(
@@ -138,4 +168,12 @@ export async function deleteCategory(actorId: string, id: string) {
       meta: { name: existing.name },
     });
   });
+  await Promise.all([
+    invalidateCache(
+      CACHE_KEYS.categoriesList,
+      CACHE_KEYS.bookableItems,
+      CACHE_KEYS.managementItems,
+    ),
+    bumpSyncVersion("inventory", "admin"),
+  ]);
 }

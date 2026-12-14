@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BackLink } from "@/components/back-link";
 import { notFound } from "next/navigation";
 import { LoanBadge } from "@/components/loan-status";
 import { requireRole } from "@/lib/auth/session";
@@ -13,9 +14,7 @@ export default async function ItemHistory({
   if (!item) notFound();
   return (
     <div className="grid max-w-2xl gap-4">
-      <Link href="/barang" className="text-primary-900 underline">
-        Kembali ke Kelola Barang
-      </Link>
+      <BackLink href="/barang">Kembali ke Kelola Barang</BackLink>
       <h1 className="text-2xl font-bold">Riwayat peminjaman: {item.name}</h1>
       {item.loanItems.length ? (
         <ol className="grid gap-3">

@@ -2,9 +2,28 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { Fragment, useState, useTransition } from "react";
 import { useForm, type Resolver } from "react-hook-form";
-import { Edit3, FolderKanban, Plus, Trash2 } from "lucide-react";
+import {
+  CheckCircle2,
+  Edit3,
+  FileText,
+  FolderKanban,
+  Plus,
+  ShieldCheck,
+  Trash2,
+  X,
+} from "lucide-react";
+import {
+  editingRowClass,
+  InlineEditRow,
+} from "@/components/master/inline-edit-row";
+import {
+  RowActionButton,
+  RowActionDivider,
+  RowActions,
+} from "@/components/ui/row-actions";
+import { notifyRealtimeMutation } from "@/lib/realtime-client";
 import { categorySchema, type CategoryInput } from "@/lib/validators/category";
 import {
   createCategoryAction,
@@ -21,6 +40,9 @@ export interface ManagedCategory {
   requiresDocument: boolean;
   _count: { items: number };
 }
+
+const fieldClassName =
+  "mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-primary-700 focus:outline-2 focus:outline-primary-700";
 
 export function CategoryManagement({
   categories,
@@ -42,7 +64,7 @@ export function CategoryManagement({
       name: "",
       maxDurationDays: 3,
       maxQuantity: 5,
-      requiresApproval: false,
+      requiresApproval: true,
       requiresDocument: false,
     },
   });
@@ -53,7 +75,7 @@ export function CategoryManagement({
       name: "",
       maxDurationDays: 3,
       maxQuantity: 5,
-      requiresApproval: false,
+      requiresApproval: true,
       requiresDocument: false,
     });
     setShowCreate(true);
@@ -61,6 +83,10 @@ export function CategoryManagement({
   }
 
   function openEdit(category: ManagedCategory) {
+    if (editing?.id === category.id) {
+      setEditing(null);
+      return;
+    }
     setShowCreate(false);
     setEditing(category);
     form.reset({
@@ -104,6 +130,7 @@ export function CategoryManagement({
       });
       setEditing(null);
       setShowCreate(false);
+      notifyRealtimeMutation(["inventory", "admin"]);
       router.refresh();
     });
   }
@@ -120,11 +147,117 @@ export function CategoryManagement({
         type: "success",
         text: `Kategori "${category.name}" berhasil dihapus.`,
       });
+      notifyRealtimeMutation(["inventory", "admin"]);
       router.refresh();
     });
   }
 
-  const formOpen = showCreate || editing !== null;
+  const categoryFormFields = (
+    <form
+      onSubmit={form.handleSubmit(submitCategory)}
+      className="grid gap-4 md:grid-cols-3"
+      noValidate
+    >
+      <div>
+        <label
+          htmlFor="category-name"
+          className="block text-sm font-medium text-slate-900"
+        >
+          Nama kategori
+        </label>
+        <input
+          id="category-name"
+          type="text"
+          {...form.register("name")}
+          className={fieldClassName}
+        />
+        {form.formState.errors.name ? (
+          <p className="mt-1 text-xs text-red-700">
+            {form.formState.errors.name.message}
+          </p>
+        ) : null}
+      </div>
+
+      <div>
+        <label
+          htmlFor="category-days"
+          className="block text-sm font-medium text-slate-900"
+        >
+          Maksimal durasi (hari)
+        </label>
+        <input
+          id="category-days"
+          type="number"
+          min={1}
+          max={90}
+          {...form.register("maxDurationDays")}
+          className={fieldClassName}
+        />
+        {form.formState.errors.maxDurationDays ? (
+          <p className="mt-1 text-xs text-red-700">
+            {form.formState.errors.maxDurationDays.message}
+          </p>
+        ) : null}
+      </div>
+
+      <div>
+        <label
+          htmlFor="category-qty"
+          className="block text-sm font-medium text-slate-900"
+        >
+          Maksimal jumlah (unit)
+        </label>
+        <input
+          id="category-qty"
+          type="number"
+          min={1}
+          max={500}
+          {...form.register("maxQuantity")}
+          className={fieldClassName}
+        />
+        {form.formState.errors.maxQuantity ? (
+          <p className="mt-1 text-xs text-red-700">
+            {form.formState.errors.maxQuantity.message}
+          </p>
+        ) : null}
+      </div>
+
+      <div className="flex flex-wrap gap-6 md:col-span-3">
+        <label className="inline-flex items-center gap-2 text-sm font-medium text-slate-800">
+          <input
+            type="checkbox"
+            {...form.register("requiresApproval")}
+            className="size-4 rounded border-slate-300 accent-primary-800"
+          />
+          <span>Butuh persetujuan petugas</span>
+        </label>
+        <label className="inline-flex items-center gap-2 text-sm font-medium text-slate-800">
+          <input
+            type="checkbox"
+            {...form.register("requiresDocument")}
+            className="size-4 rounded border-slate-300 accent-primary-800"
+          />
+          <span>Wajib unggah dokumen pendukung</span>
+        </label>
+      </div>
+
+      <div className="flex flex-wrap gap-3 md:col-span-3">
+        <button type="submit" disabled={isPending} className="btn btn-primary">
+          {isPending ? "Menyimpan…" : "Simpan Kategori"}
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            setEditing(null);
+            setShowCreate(false);
+          }}
+          className="btn btn-outline"
+        >
+          Batal
+        </button>
+      </div>
+    </form>
+  );
 
   return (
     <div className="grid gap-5">
@@ -157,121 +290,27 @@ export function CategoryManagement({
         </div>
       ) : null}
 
-      {formOpen ? (
-        <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
-          <h3 className="text-base font-semibold text-slate-900">
-            {editing
-              ? `Ubah Kategori: ${editing.name}`
-              : "Tambah Kategori Baru"}
-          </h3>
-          <form
-            onSubmit={form.handleSubmit(submitCategory)}
-            className="mt-4 grid gap-4 md:grid-cols-3"
-            noValidate
-          >
+      {showCreate ? (
+        <section className="inline-edit-enter rounded-xl border border-primary-200 bg-white p-5 shadow-sm">
+          <div className="mb-4 flex items-start justify-between gap-3">
             <div>
-              <label
-                htmlFor="category-name"
-                className="block text-sm font-medium text-slate-900"
-              >
-                Nama kategori
-              </label>
-              <input
-                id="category-name"
-                type="text"
-                {...form.register("name")}
-                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
-              />
-              {form.formState.errors.name ? (
-                <p className="mt-1 text-xs text-red-700">
-                  {form.formState.errors.name.message}
-                </p>
-              ) : null}
+              <h3 className="text-base font-semibold text-slate-900">
+                Tambah Kategori Baru
+              </h3>
+              <p className="mt-0.5 text-sm text-slate-600">
+                Tentukan batas durasi, jumlah maksimum, dan syarat pengajuan.
+              </p>
             </div>
-
-            <div>
-              <label
-                htmlFor="category-days"
-                className="block text-sm font-medium text-slate-900"
-              >
-                Maksimal durasi (hari)
-              </label>
-              <input
-                id="category-days"
-                type="number"
-                min={1}
-                max={90}
-                {...form.register("maxDurationDays")}
-                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
-              />
-              {form.formState.errors.maxDurationDays ? (
-                <p className="mt-1 text-xs text-red-700">
-                  {form.formState.errors.maxDurationDays.message}
-                </p>
-              ) : null}
-            </div>
-
-            <div>
-              <label
-                htmlFor="category-qty"
-                className="block text-sm font-medium text-slate-900"
-              >
-                Maksimal jumlah (unit)
-              </label>
-              <input
-                id="category-qty"
-                type="number"
-                min={1}
-                max={500}
-                {...form.register("maxQuantity")}
-                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
-              />
-              {form.formState.errors.maxQuantity ? (
-                <p className="mt-1 text-xs text-red-700">
-                  {form.formState.errors.maxQuantity.message}
-                </p>
-              ) : null}
-            </div>
-
-            <div className="flex flex-wrap gap-6 md:col-span-3">
-              <label className="inline-flex items-center gap-2 text-sm font-medium text-slate-800">
-                <input
-                  type="checkbox"
-                  {...form.register("requiresApproval")}
-                  className="size-4 rounded border-slate-300 accent-primary-800"
-                />
-                <span>Butuh persetujuan penyetuju</span>
-              </label>
-              <label className="inline-flex items-center gap-2 text-sm font-medium text-slate-800">
-                <input
-                  type="checkbox"
-                  {...form.register("requiresDocument")}
-                  className="size-4 rounded border-slate-300 accent-primary-800"
-                />
-                <span>Wajib unggah dokumen pendukung</span>
-              </label>
-            </div>
-
-            <div className="flex gap-3 md:col-span-3">
-              <button
-                type="submit"
-                disabled={isPending}
-                className="btn btn-primary"
-              >
-                {isPending ? "Menyimpan…" : "Simpan Kategori"}
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setEditing(null);
-                  setShowCreate(false);
-                }}
-                className="btn btn-outline"
-              >
-                Batal
-              </button>
-            </div>
-          </form>
+            <button
+              type="button"
+              onClick={() => setShowCreate(false)}
+              aria-label="Tutup formulir"
+              className="flex size-9 shrink-0 items-center justify-center rounded-md text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900"
+            >
+              <X aria-hidden="true" className="size-4" />
+            </button>
+          </div>
+          {categoryFormFields}
         </section>
       ) : null}
 
@@ -287,79 +326,149 @@ export function CategoryManagement({
         </div>
       ) : (
         <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-xs">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase text-slate-700">
+          <table className="w-full min-w-[42rem] text-left text-sm">
+            <thead className="border-b border-slate-200 bg-slate-50/90 text-xs font-semibold tracking-wide text-slate-600 uppercase">
               <tr>
-                <th className="px-4 py-3">Kategori</th>
-                <th className="px-4 py-3">Maks. Hari</th>
-                <th className="px-4 py-3">Maks. Jumlah</th>
-                <th className="px-4 py-3">Persetujuan</th>
-                <th className="px-4 py-3">Dokumen</th>
-                <th className="px-4 py-3">Jumlah Barang</th>
-                <th className="px-4 py-3 text-right">Aksi</th>
+                <th scope="col" className="px-4 py-3.5">
+                  Kategori
+                </th>
+                <th scope="col" className="px-4 py-3.5 whitespace-nowrap">
+                  Batas Peminjaman
+                </th>
+                <th scope="col" className="px-4 py-3.5 whitespace-nowrap">
+                  Aturan Pengajuan
+                </th>
+                <th
+                  scope="col"
+                  className="px-4 py-3.5 text-right whitespace-nowrap"
+                >
+                  Jumlah Barang
+                </th>
+                <th
+                  scope="col"
+                  className="px-4 py-3.5 text-right whitespace-nowrap"
+                >
+                  Aksi
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {categories.map((cat) => (
-                <tr key={cat.id} className="hover:bg-slate-50/70">
-                  <td className="px-4 py-3 font-semibold text-slate-900">
-                    {cat.name}
-                  </td>
-                  <td className="px-4 py-3">{cat.maxDurationDays} hari</td>
-                  <td className="px-4 py-3">{cat.maxQuantity} unit</td>
-                  <td className="px-4 py-3">
-                    <span
-                      className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                        cat.requiresApproval
-                          ? "bg-amber-100 text-amber-900"
-                          : "bg-slate-100 text-slate-800"
-                      }`}
+              {categories.map((cat) => {
+                const isEditing = editing?.id === cat.id;
+                return (
+                  <Fragment key={cat.id}>
+                    <tr
+                      className={`align-middle transition-colors ${editingRowClass(
+                        isEditing,
+                        "primary",
+                      )}`}
                     >
-                      {cat.requiresApproval ? "Wajib Persetujuan" : "Otomatis"}
-                    </span>
-                  </td>
-                  <td className="px-4 py-3">
-                    <span
-                      className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                        cat.requiresDocument
-                          ? "bg-primary-100 text-primary-900"
-                          : "bg-slate-100 text-slate-800"
-                      }`}
-                    >
-                      {cat.requiresDocument ? "Wajib Dokumen" : "Opsional"}
-                    </span>
-                  </td>
-                  <td className="px-4 py-3 text-slate-700">
-                    {cat._count.items} barang
-                  </td>
-                  <td className="px-4 py-3">
-                    <div className="flex justify-end gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => openEdit(cat)}
-                        className="btn btn-outline btn-sm"
+                      <td className="px-4 py-3.5 font-semibold whitespace-nowrap text-slate-900">
+                        {cat.name}
+                      </td>
+                      <td className="px-4 py-3.5 whitespace-nowrap tabular-nums">
+                        <span className="font-medium text-slate-900">
+                          {cat.maxDurationDays} hari
+                        </span>
+                        <span
+                          aria-hidden="true"
+                          className="px-1.5 text-slate-300"
+                        >
+                          ·
+                        </span>
+                        <span className="text-slate-600">
+                          maks. {cat.maxQuantity} unit
+                        </span>
+                      </td>
+                      <td className="px-4 py-3.5">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span
+                            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap ${
+                              cat.requiresApproval
+                                ? "bg-amber-100 text-amber-900"
+                                : "bg-slate-100 text-slate-700"
+                            }`}
+                          >
+                            {cat.requiresApproval ? (
+                              <ShieldCheck
+                                aria-hidden="true"
+                                className="size-3.5"
+                              />
+                            ) : (
+                              <CheckCircle2
+                                aria-hidden="true"
+                                className="size-3.5"
+                              />
+                            )}
+                            {cat.requiresApproval
+                              ? "Butuh persetujuan"
+                              : "Tanpa persetujuan"}
+                          </span>
+                          <span
+                            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap ${
+                              cat.requiresDocument
+                                ? "bg-primary-100 text-primary-900"
+                                : "bg-slate-100 text-slate-600"
+                            }`}
+                          >
+                            <FileText aria-hidden="true" className="size-3.5" />
+                            {cat.requiresDocument
+                              ? "Wajib dokumen"
+                              : "Tanpa dokumen"}
+                          </span>
+                        </div>
+                      </td>
+                      <td className="px-4 py-3.5 text-right whitespace-nowrap tabular-nums">
+                        <span className="inline-flex rounded-md bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-700">
+                          {cat._count.items} barang
+                        </span>
+                      </td>
+                      <td className="px-4 py-3.5 text-right whitespace-nowrap">
+                        <RowActions label={`Aksi untuk kategori ${cat.name}`}>
+                          <RowActionButton
+                            icon={Edit3}
+                            label="Ubah"
+                            tone="primary"
+                            active={isEditing}
+                            aria-expanded={isEditing}
+                            aria-controls={
+                              isEditing ? `edit-category-${cat.id}` : undefined
+                            }
+                            onClick={() => openEdit(cat)}
+                          />
+                          <RowActionDivider />
+                          <RowActionButton
+                            icon={Trash2}
+                            label="Hapus"
+                            tone="danger"
+                            disabled={isPending || cat._count.items > 0}
+                            title={
+                              cat._count.items > 0
+                                ? "Kategori masih memiliki barang"
+                                : "Hapus kategori"
+                            }
+                            onClick={() => handleDelete(cat)}
+                          />
+                        </RowActions>
+                      </td>
+                    </tr>
+
+                    {isEditing ? (
+                      <InlineEditRow
+                        id={`edit-category-${cat.id}`}
+                        colSpan={5}
+                        heading="h3"
+                        icon={Edit3}
+                        title={`Ubah Kategori: ${cat.name}`}
+                        description="Perubahan aturan berlaku untuk pengajuan peminjaman baru."
+                        onClose={() => setEditing(null)}
                       >
-                        <Edit3 aria-hidden="true" className="size-3.5" />
-                        <span>Ubah</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleDelete(cat)}
-                        disabled={isPending || cat._count.items > 0}
-                        title={
-                          cat._count.items > 0
-                            ? "Kategori masih memiliki barang"
-                            : "Hapus kategori"
-                        }
-                        className="inline-flex items-center gap-1 rounded border border-red-200 bg-red-50 px-2.5 py-1 text-xs font-medium text-red-800 hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-40"
-                      >
-                        <Trash2 aria-hidden="true" className="size-3.5" />
-                        <span>Hapus</span>
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
+                        {categoryFormFields}
+                      </InlineEditRow>
+                    ) : null}
+                  </Fragment>
+                );
+              })}
             </tbody>
           </table>
         </div>

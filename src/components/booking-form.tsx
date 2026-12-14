@@ -2,7 +2,9 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { useRouter } from "next/navigation";
+import { Plus, Trash2 } from "lucide-react";
 import { FileUploadField } from "@/components/file-upload-field";
+import { notifyRealtimeMutation } from "@/lib/realtime-client";
 import { loanSchema } from "@/lib/validators/loan";
 import { submitLoanAction } from "@/server/actions/booking";
 import type { listBookableItems } from "@/server/services/booking-service";
@@ -65,6 +67,7 @@ export function BookingForm({
       draft && { id: draft.id, version: draft.version },
     );
     if (!result.ok) return setError(result.error.message);
+    notifyRealtimeMutation(["loans", "admin"]);
     router.push(`/peminjaman-saya/${result.data}`);
   }
   return (
@@ -100,39 +103,66 @@ export function BookingForm({
             setSelected("");
           }}
         >
-          Tambah barang
+          <Plus aria-hidden="true" className="size-4" />
+          <span>Tambah barang</span>
         </button>
         {cart.length === 0 && (
-          <p className="text-sm text-slate-600">Keranjang masih kosong.</p>
+          <p className="rounded-lg border border-dashed border-slate-300 bg-slate-50/70 px-4 py-3 text-sm text-slate-600">
+            Keranjang masih kosong.
+          </p>
         )}
         {cart.map((line) => {
           const item = inventory.find((i) => i.id === line.itemId);
           if (!item)
             return (
-              <p key={line.itemId}>
-                Barang tidak aktif.{" "}
+              <div
+                key={line.itemId}
+                className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50/70 p-3.5"
+              >
+                <p className="text-sm font-medium text-amber-900">
+                  Barang tidak aktif atau sudah dihapus.
+                </p>
                 <button
                   type="button"
-                  className="underline"
+                  className="btn btn-danger btn-sm shrink-0"
                   onClick={() =>
                     setCart(cart.filter((c) => c.itemId !== line.itemId))
                   }
                 >
-                  Hapus dari keranjang
+                  <Trash2 aria-hidden="true" className="size-3.5" />
+                  <span>Hapus dari keranjang</span>
                 </button>
-              </p>
+              </div>
             );
           return (
             <div
               key={line.itemId}
-              className="rounded border border-slate-200 p-3"
+              className="grid gap-3 rounded-xl border border-slate-200 bg-slate-50/50 p-4 shadow-2xs transition-colors hover:border-slate-300"
             >
-              <b>{item.name}</b>
-              <p className="text-sm">
-                {item.category.name} · Maks. {item.category.maxQuantity} unit
-                per kategori, {item.category.maxDurationDays} hari
-              </p>
-              <label>
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <b className="block text-base font-semibold text-slate-900">
+                    {item.name}
+                  </b>
+                  <p className="mt-0.5 text-xs text-slate-600">
+                    {item.category.name} · Maks. {item.category.maxQuantity}{" "}
+                    unit per kategori, {item.category.maxDurationDays} hari
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  aria-label={`Hapus ${item.name}`}
+                  title={`Hapus ${item.name} dari keranjang`}
+                  className="btn btn-danger btn-sm shrink-0"
+                  onClick={() =>
+                    setCart(cart.filter((c) => c.itemId !== line.itemId))
+                  }
+                >
+                  <Trash2 aria-hidden="true" className="size-3.5" />
+                  <span>Hapus</span>
+                </button>
+              </div>
+              <label className="block text-sm font-medium text-slate-800">
                 Jumlah {item.name}
                 <input
                   type="number"
@@ -151,15 +181,6 @@ export function BookingForm({
                   }
                 />
               </label>
-              <button
-                type="button"
-                className="mt-2 text-red-800 underline"
-                onClick={() =>
-                  setCart(cart.filter((c) => c.itemId !== line.itemId))
-                }
-              >
-                Hapus {item.name}
-              </button>
             </div>
           );
         })}
@@ -217,7 +238,7 @@ export function BookingForm({
           id="loan-document"
           scope="loan-document"
           label="Dokumen pendukung"
-          helperText="Unggah surat kegiatan dalam format PDF, maksimal 5 MB."
+          helperText="Unggah surat kegiatan dalam format PDF, maksimal 4 MB."
           accept="application/pdf"
           value={documentUrl}
           onChange={setDocumentUrl}

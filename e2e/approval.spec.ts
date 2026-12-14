@@ -18,7 +18,7 @@ for (const outcome of ["Setujui", "Tolak"] as const) {
     const reviewer = await browser.newPage({ baseURL });
     try {
       await login(page, "peminjam1");
-      await login(reviewer, "penyetuju");
+      await login(reviewer, "petugas");
       await page.goto("/pengajuan?item=seed-kamera");
       const start = Date.now() + 9 * 86400000;
       await page

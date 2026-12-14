@@ -1,3 +1,5 @@
-export default function LoadingWorkspacePage() {
-  return <p role="status">Memuat data…</p>;
+import { ListPageSkeleton } from "@/components/page-skeletons";
+
+export default function Loading() {
+  return <ListPageSkeleton label="Memuat halaman…" />;
 }

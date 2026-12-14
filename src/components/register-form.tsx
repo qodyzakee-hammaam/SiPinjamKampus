@@ -2,9 +2,13 @@
 
 import { useActionState } from "react";
 import { register } from "@/app/daftar/actions";
+import { PasswordInput } from "@/components/password-input";
 
-const inputClassName =
-  "mt-1.5 block w-full rounded-md border border-slate-300 bg-white px-3.5 py-2.5 text-slate-900 shadow-xs focus:border-primary-700 focus:outline-2 focus:outline-primary-700";
+const fieldClassName =
+  "block w-full rounded-md border border-slate-300 bg-white px-3.5 py-2.5 text-slate-900 shadow-xs focus:border-primary-700 focus:outline-2 focus:outline-primary-700";
+const inputClassName = `mt-1.5 ${fieldClassName}`;
+// PasswordInput carries the margin on its wrapper so the toggle stays centred.
+const passwordClassName = fieldClassName;
 
 export function RegisterForm() {
   const [error, action, pending] = useActionState(register, "");
@@ -54,14 +58,14 @@ export function RegisterForm() {
         >
           Kata sandi
         </label>
-        <input
+        <PasswordInput
           id="password"
           name="password"
-          type="password"
           autoComplete="new-password"
           required
           minLength={8}
-          className={inputClassName}
+          containerClassName="mt-1.5"
+          className={passwordClassName}
         />
         <p className="mt-1.5 text-xs text-slate-600">Minimal 8 karakter.</p>
       </div>
@@ -72,13 +76,13 @@ export function RegisterForm() {
         >
           Ulangi kata sandi
         </label>
-        <input
+        <PasswordInput
           id="confirmPassword"
           name="confirmPassword"
-          type="password"
           autoComplete="new-password"
           required
-          className={inputClassName}
+          containerClassName="mt-1.5"
+          className={passwordClassName}
         />
       </div>
       {error ? (

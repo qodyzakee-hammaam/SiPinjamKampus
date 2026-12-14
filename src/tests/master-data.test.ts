@@ -227,10 +227,10 @@ describe("user management service", () => {
       email,
       identityNo: "20260002",
       organization: "Himpunan",
-      role: "APPROVER",
+      role: "OFFICER",
       isActive: true,
     });
-    expect(updated.role).toBe("APPROVER");
+    expect(updated.role).toBe("OFFICER");
 
     const deactivated = await toggleUserActive(admin.id, created.id, false);
     expect(deactivated.isActive).toBe(false);

@@ -52,7 +52,7 @@ const steps = [
   },
   {
     title: "Disetujui",
-    body: "Penyetuju memeriksa tujuan dan jadwal. Status pengajuan terlihat jelas di halaman peminjamanmu.",
+    body: "Petugas memeriksa tujuan dan jadwal. Status pengajuan terlihat jelas di halaman peminjamanmu.",
     Icon: ShieldCheck,
   },
   {

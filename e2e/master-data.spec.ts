@@ -42,12 +42,36 @@ test.describe("Fase 2 — Master Data", () => {
     await page.getByRole("button", { name: "Simpan Pengguna" }).click();
 
     await expect(page.getByText(userEmail)).toBeVisible();
+    const userRow = page.locator("tr", { hasText: userEmail }).first();
+    await userRow.getByRole("button", { name: "Ubah" }).click();
+    await expect(
+      userRow.locator("xpath=following-sibling::tr[1]"),
+    ).toContainText(`Ubah Pengguna: User E2E ${suffix}`);
+    await page.getByRole("button", { name: "Batal" }).click();
 
     // Cleanup temporary category so seed stays tidy
     await page.getByRole("tab", { name: /Kategori & Aturan/ }).click();
-    const catRow = page.locator("tr", { hasText: categoryName });
+    const catRow = page.locator("tr", { hasText: categoryName }).first();
+    await catRow.getByRole("button", { name: "Ubah" }).click();
+    await expect(
+      catRow.locator("xpath=following-sibling::tr[1]"),
+    ).toContainText(`Ubah Kategori: ${categoryName}`);
+    await page.getByRole("button", { name: "Batal" }).click();
     await catRow.getByRole("button", { name: "Hapus" }).click();
-    await expect(catRow).toHaveCount(0);
+    await expect(page.locator("tr", { hasText: categoryName })).toHaveCount(0);
+
+    await page.getByRole("tab", { name: /Log Audit Terbaru/ }).click();
+    await page.getByRole("button", { name: "Hapus Log Audit" }).click();
+    await expect(
+      page.getByText(/Hapus seluruh log audit lebih lama dari 30 hari/),
+    ).toBeVisible();
+    await page.getByRole("button", { name: "Ya, Hapus Log" }).click();
+    await expect(
+      page
+        .getByText(/log audit/i)
+        .filter({ visible: true })
+        .first(),
+    ).toBeVisible();
   });
 
   test("petugas membuat barang dengan foto, menyesuaikan stok rusak, dan menghapusnya", async ({
@@ -75,7 +99,7 @@ test.describe("Fase 2 — Master Data", () => {
     await expect(page.getByText(/\/api\/uploads\/items\//)).toBeVisible();
     await page.getByRole("button", { name: "Simpan Barang" }).click();
 
-    const row = page.locator("tr", { hasText: itemName });
+    const row = page.locator("tr", { hasText: itemName }).first();
     await expect(row).toBeVisible();
     await expect(row).toContainText("4 / 5 total");
 
@@ -87,6 +111,15 @@ test.describe("Fase 2 — Master Data", () => {
     await page.getByRole("button", { name: "Simpan Penyesuaian" }).click();
 
     await expect(row).toContainText("3 / 5 total (2 rusak)");
+
+    await row.getByRole("button", { name: "Ubah" }).click();
+    await expect(row.locator("xpath=following-sibling::tr[1]")).toContainText(
+      `Ubah Barang: ${itemName}`,
+    );
+    await page.getByRole("button", { name: "Batal" }).click();
+    await expect(
+      page.getByRole("heading", { name: `Ubah Barang: ${itemName}` }),
+    ).toHaveCount(0);
 
     await row.getByRole("button", { name: "Hapus" }).click();
     await expect(page.locator("tr", { hasText: itemName })).toHaveCount(0);

@@ -1,3 +1,5 @@
+import { DetailPageSkeleton } from "@/components/page-skeletons";
+
 export default function Loading() {
-  return <p role="status">Memuat rincian peminjaman…</p>;
+  return <DetailPageSkeleton label="Memuat detail peminjaman…" />;
 }

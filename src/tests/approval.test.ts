@@ -14,7 +14,7 @@ it("releases stock for revision, reserves again on owner resubmission, and recor
     data: { name: tag, email: `${tag}@test.invalid` },
   });
   const reviewer = await db.user.create({
-    data: { name: tag, email: `r${tag}@test.invalid`, role: "APPROVER" },
+    data: { name: tag, email: `r${tag}@test.invalid`, role: "OFFICER" },
   });
   const category = await db.category.create({
     data: { name: tag, requiresApproval: true },

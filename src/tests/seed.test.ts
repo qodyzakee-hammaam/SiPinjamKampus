@@ -4,24 +4,18 @@ import { db } from "../lib/db";
 
 afterAll(() => db.$disconnect());
 
-it("provides the four campus roles and a usable hashed seed password", async () => {
+it("provides the three campus roles and a usable hashed seed password", async () => {
   const users = await db.user.findMany({
     where: {
       email: {
-        in: [
-          "admin",
-          "penyetuju",
-          "petugas",
-          "peminjam1",
-          "peminjam2",
-          "peminjam3",
-        ].map((name) => `${name}@paramadina.ac.id`),
+        in: ["admin", "petugas", "peminjam1", "peminjam2", "peminjam3"].map(
+          (name) => `${name}@paramadina.ac.id`,
+        ),
       },
     },
   });
   expect(users.map((user) => user.role).sort()).toEqual([
     "ADMIN",
-    "APPROVER",
     "BORROWER",
     "BORROWER",
     "BORROWER",

@@ -1,5 +1,19 @@
 # Changelog
 
+## Penggabungan peran Petugas, Neon Object Storage, Redis cache, realtime & pembaruan UI
+
+- **Penyederhanaan peran (`APPROVER` → `OFFICER`)**: peran `Penyetuju` (`APPROVER`) dihapus dari `enum Role` melalui migrasi `20261214000300_merge_approver_into_officer`; seluruh fitur persetujuan (`/persetujuan`, `decideLoanAction`) digabungkan ke grup **Petugas** (`OFFICER`) bersama `ADMIN`. Pengajuan dari pengguna biasa (`BORROWER`) selalu masuk status `PENDING` dan kategori baru default `requiresApproval = true`.
+- **Neon Object Storage (`uploads` bucket)**: menggantikan Vercel Blob (`@vercel/blob` dihapus) dan folder lokal `./uploads`. Bucket `uploads` dideklarasikan di `neon.ts` dan diakses lewat `files-sdk` (`files-sdk/neon`) pada `POST /api/blob` (maks. 4 MB) dan `GET /api/uploads/[...key]`, dengan fallback tabel `StoredFile` (migrasi `20261214000200_neon_stored_file_bucket`) untuk tes luring. Rute usang `/api/blob/local`, `/api/blob/document`, dan `/api/blob/handover-photo` dihapus; CSP diketatkan ke `'self'`.
+- **Caching Upstash Redis & sinkronisasi *realtime***: menambahkan cache *read-through* dengan invalidasi otomatis (`src/lib/cache.ts`) untuk daftar kategori, barang, dan ringkasan harian, serta sinkronisasi otomatis lintas browser/tab (`/api/sync`, `RealtimeSync`, `BroadcastChannel`) agar perubahan CRUD langsung terlihat tanpa *refresh* manual.
+- **Pembersihan retensi Log Audit**: Admin dapat menghapus `AuditLog` lebih lama dari N hari atau pada rentang tanggal WIB tertentu melalui tab *Log Audit Terbaru* di `/admin` (`pruneAuditLogsAction`), dengan pencatatan meta `AUDIT_LOGS_PRUNED`.
+- **Pembaruan antarmuka & aksesibilitas**:
+  - Auth: toggle tampilkan/sembunyikan sandi (`PasswordInput`) dan tombol kapsul `BackLink` pada halaman masuk, daftar, dan detail.
+  - Skeleton loading (`Skeleton`, `page-skeletons.tsx`) dipasang pada seluruh route publik, `(app)`, dan fallback `AppShell`.
+  - Kelola Barang & Admin: formulir ubah/penyesuaian stok tampil *inline* tepat di bawah baris yang dipilih (`InlineEditRow`), grup tombol aksi ringkas (`RowActions`), serta perapian layout tabel kategori dan pengguna tanpa overflow horizontal di desktop.
+  - Katalog & Detail Barang: kartu barang responsif lintas perangkat dengan tombol judul interaktif, navigasi bulan sebelumnya/berikutnya beranimasi, serta filter lompat bulan & tahun (`CatalogMonthFilter`).
+  - Pengajuan, Ringkasan Peminjaman, Serah Terima & Peminjaman Saya: tombol hapus barang keranjang yang jelas, kartu aksi interaktif di Ringkasan Peminjaman, tombol kode peminjaman interaktif, input unggah foto serah terima kustom berbahasa Indonesia dengan pratinjau, galeri foto kondisi langsung pada Serah Terima & Bukti, serta tombol **Bukti pengambilan/pengembalian** langsung di daftar Peminjaman Saya.
+- **Verifikasi**: `npm run lint`, `npm run typecheck`, `npm run build`, **23** berkas (**84** tes unit/integrasi Vitest), dan **20** tes E2E Playwright (termasuk uji sinkronisasi *realtime* dua browser) lulus seluruhnya.
+
 ## Domain email Paramadina dan penyegaran antarmuka
 
 - Login dan pendaftaran kini hanya menerima email `@paramadina.ac.id` beserta subdomainnya (mis. `@students.paramadina.ac.id`). Satu helper `src/lib/auth/email-domain.ts` dipakai oleh Auth.js dan pembuatan pengguna admin, sehingga aturan tidak lagi terduplikasi. Domain mirip seperti `paramadina.ac.id.evil.com` ditolak. `ALLOWED_EMAIL_DOMAINS` di `.env.example` dan Production menjadi `paramadina.ac.id`.

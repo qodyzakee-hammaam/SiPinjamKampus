@@ -8,12 +8,7 @@ const optionalText = (max: number, label: string) =>
     .nullish()
     .transform((value) => (value && value.length > 0 ? value : null));
 
-export const userRoleEnum = z.enum([
-  "BORROWER",
-  "OFFICER",
-  "APPROVER",
-  "ADMIN",
-]);
+export const userRoleEnum = z.enum(["BORROWER", "OFFICER", "ADMIN"]);
 
 export const createUserSchema = z.object({
   name: z

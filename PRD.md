@@ -2,11 +2,11 @@
 
 | | |
 |---|---|
-| **Nama Produk (sementara)** | SiPinjam Kampus |
-| **Versi Dokumen** | 1.0 (Draft) |
-| **Tanggal** | 10 Desember 2026 |
-| **Status** | Draft untuk review |
-| **Pemilik Produk** | _(isi nama)_ |
+| **Nama Produk** | SiPinjam Kampus |
+| **Versi Dokumen** | 1.1 (Selaras Implementasi) |
+| **Tanggal** | 14 Desember 2026 |
+| **Status** | Aktif (MVP terimplementasi) |
+| **Pemilik Produk** | Pengelola Fasilitas Kampus |
 
 ---
 
@@ -51,10 +51,9 @@ Kondisi saat ini (asumsi umum, perlu divalidasi dengan pengelola):
 
 | Peran | Deskripsi | Kebutuhan Utama |
 |---|---|---|
-| **Peminjam** (mahasiswa, dosen, staf, UKM/ormawa) | Pihak yang meminjam barang | Cek ketersediaan, ajukan pinjaman, lacak status, dapat pengingat |
-| **Petugas Fasilitas** | Mengelola serah terima dan pengembalian | Verifikasi pengajuan, catat kondisi barang, kelola stok |
-| **Penyetuju** (kepala bagian / dosen pembina) | Menyetujui peminjaman tertentu | Menyetujui/menolak dengan cepat, termasuk dari ponsel |
-| **Admin Sistem** | Mengelola akun, master data, dan konfigurasi | Kelola pengguna, kategori, aturan peminjaman |
+| **Peminjam** (mahasiswa, dosen, staf, UKM/ormawa) | Pihak yang meminjam barang | Cek ketersediaan, ajukan pinjaman, lacak status, unduh bukti serah terima, dapat pengingat |
+| **Petugas Fasilitas** | Menyetujui pengajuan, mengelola serah terima, pengembalian, dan stok barang | Tinjau & putuskan persetujuan, catat kondisi & foto barang, kelola inventaris, ekspor laporan |
+| **Admin Sistem** | Mengelola akun, master data, aturan, dan retensi audit | Kelola pengguna, kategori, aturan peminjaman, retensi log audit, serta seluruh akses petugas |
 
 ### Persona Singkat
 - **Rina, mahasiswa ketua panitia acara**: butuh proyektor dan sound system untuk seminar Sabtu depan; ingin tahu pasti barangnya tersedia.
@@ -65,24 +64,24 @@ Kondisi saat ini (asumsi umum, perlu divalidasi dengan pengelola):
 ### 5.1 Prioritas MVP (Must Have)
 
 **A. Autentikasi & Akun**
-- Login menggunakan akun kampus (SSO) atau email kampus + password.
-- Peran pengguna ditentukan oleh sistem (peminjam, petugas, penyetuju, admin).
+- Login menggunakan email kampus (`@paramadina.ac.id` dan subdomainnya) + password, disertai pendaftaran mandiri akun Peminjam (`/daftar`).
+- Peran pengguna ditentukan oleh sistem (**Peminjam**, **Petugas**, **Admin**).
 
 **B. Katalog & Ketersediaan Barang**
-- Daftar barang dengan foto, kategori, deskripsi, jumlah total, dan jumlah tersedia.
-- Pencarian dan filter (kategori, ketersediaan, tanggal).
-- Kalender ketersediaan per barang.
+- Daftar barang dengan foto, kategori, deskripsi, lokasi, jumlah total, dan jumlah tersedia.
+- Pencarian dan filter (kategori, ketersediaan, rentang jadwal WIB).
+- Kalender ketersediaan per barang dengan pemilih bulan dan tahun.
 
 **C. Pengajuan Peminjaman**
 - Pilih satu atau beberapa barang, tanggal/jam ambil, dan tanggal/jam kembali.
 - Isi tujuan peminjaman, nama kegiatan, dan nomor kontak.
-- Unggah dokumen pendukung (misalnya surat izin kegiatan) bila diwajibkan untuk kategori tertentu.
-- Validasi otomatis: stok cukup, tidak bentrok, durasi tidak melebihi batas maksimum.
+- Unggah dokumen pendukung (PDF, maks. 4 MB) bila diwajibkan untuk kategori tertentu.
+- Validasi otomatis: stok cukup, tidak bentrok, durasi dan kuota tidak melebihi batas maksimum.
 
 **D. Persetujuan**
-- Alur persetujuan sesuai kategori barang (otomatis disetujui untuk barang ringan; butuh persetujuan untuk barang bernilai tinggi).
-- Penyetuju dapat menyetujui, menolak (dengan alasan), atau meminta revisi.
-- Notifikasi ke peminjam pada setiap perubahan status.
+- Setiap pengajuan dari Peminjam masuk status `PENDING` untuk ditinjau Petugas atau Admin.
+- Petugas/Admin dapat menyetujui, menolak (dengan alasan wajib), atau meminta revisi.
+- Notifikasi ke peminjam pada setiap perubahan status serta pembaruan tampilan secara *realtime*.
 
 **E. Serah Terima & Pengembalian**
 - Petugas mencatat pengambilan: kondisi barang, foto, dan tanda terima digital.
@@ -117,7 +116,7 @@ Kondisi saat ini (asumsi umum, perlu divalidasi dengan pengelola):
 | US-02 | Peminjam | mengajukan peminjaman beberapa barang sekaligus | Pengajuan gagal dengan pesan jelas jika stok kurang atau jadwal bentrok |
 | US-03 | Peminjam | melacak status pengajuan | Status tampil: Menunggu, Disetujui, Ditolak, Dipinjam, Dikembalikan, Terlambat |
 | US-04 | Peminjam | menerima pengingat pengembalian | Notifikasi terkirim H-1 dan pada hari jatuh tempo |
-| US-05 | Penyetuju | menyetujui atau menolak dari ponsel | Keputusan tersimpan dengan waktu dan alasan; peminjam diberi tahu otomatis |
+| US-05 | Petugas | menyetujui, menolak, atau meminta revisi dari ponsel | Keputusan tersimpan dengan waktu dan alasan; peminjam diberi tahu otomatis |
 | US-06 | Petugas | mencatat kondisi barang saat keluar dan masuk | Kondisi dan minimal satu foto dapat disimpan; riwayat tidak dapat dihapus |
 | US-07 | Petugas | melihat daftar peminjaman terlambat | Daftar otomatis terisi saat melewati batas waktu pengembalian |
 | US-08 | Admin | mengatur aturan peminjaman per kategori | Durasi maksimum, jumlah maksimum, dan kebutuhan persetujuan dapat diubah tanpa mengubah kode |
@@ -132,7 +131,7 @@ Peminjam cek katalog
 Ajukan peminjaman ──► Validasi otomatis (stok, jadwal, aturan)
       │
       ▼
-Perlu persetujuan? ── Ya ──► Penyetuju: Setuju / Tolak / Revisi
+Perlu persetujuan? ── Ya ──► Petugas/Admin: Setuju / Tolak / Revisi
       │ Tidak                      │
       ▼                            ▼
    Disetujui ◄─────────────────────┘
@@ -194,15 +193,15 @@ Pengembalian: petugas periksa kondisi
 | **Notifikasi** | id, user_id, jenis, pesan, status_kirim, waktu |
 | **LogAudit** | id, aktor_id, aksi, objek, waktu |
 
-## 11. Saran Teknologi (Dapat Disesuaikan)
+## 11. Teknologi Terpakai
 
-- **Frontend**: React/Next.js atau Vue (web responsif/PWA).
-- **Backend**: Node.js (NestJS/Express), Laravel, atau Django.
-- **Basis data**: PostgreSQL atau MySQL.
-- **Penyimpanan berkas**: object storage (S3-compatible) atau penyimpanan kampus.
-- **Notifikasi**: SMTP email; opsional WhatsApp API/web push.
-- **Autentikasi**: SSO kampus (OAuth2/SAML) bila tersedia.
-- **Penjadwalan tugas**: cron/queue untuk pengingat dan penandaan keterlambatan.
+- **Frontend & Backend**: Next.js 16 (App Router) + TypeScript strict + Tailwind CSS v4.
+- **Basis data**: PostgreSQL (Neon) + Prisma 7.
+- **Penyimpanan berkas**: Neon Object Storage (`uploads` bucket via `files-sdk/neon`, S3-compatible).
+- **Cache, Rate Limit & Sync**: Upstash Redis (`@upstash/redis`, `@upstash/ratelimit`).
+- **Notifikasi**: Resend (produksi) / SMTP Mailpit (lokal) dengan template React Email.
+- **Autentikasi**: Auth.js v5 (Credentials dengan pembatasan domain kampus; siap ditambah SSO OAuth/SAML).
+- **Penjadwalan tugas**: Vercel Cron (`GET /api/cron/daily`).
 
 ## 12. Rencana Rilis
 
@@ -232,15 +231,16 @@ Pengembalian: petugas periksa kondisi
 - Barang yang dipinjam bersifat non-habis-pakai dan dapat dikembalikan.
 - Seluruh pengguna memiliki akses internet dan akun kampus.
 
-## 15. Pertanyaan Terbuka
+## 15. Keputusan atas Pertanyaan Terbuka
 
-1. Apakah kampus memiliki SSO yang dapat diintegrasikan, dan protokol apa yang dipakai?
-2. Siapa saja yang berhak menyetujui, dan barang apa yang memerlukan persetujuan?
-3. Apakah barang dilacak per unit (kode aset) atau cukup per jumlah stok?
-4. Apa sanksi bagi keterlambatan atau kerusakan, dan siapa yang menegakkannya?
-5. Apakah pihak eksternal (alumni, tamu, mitra) boleh meminjam?
-6. Saluran notifikasi apa yang diutamakan (email, WhatsApp, atau keduanya)?
-7. Apakah ada anggaran dan infrastruktur hosting yang sudah ditentukan?
+Seluruh pertanyaan awal telah diputuskan (detail lengkap di `docs/DECISIONS.md`):
+1. **SSO kampus**: belum tersedia; v1 memakai Credentials email `@paramadina.ac.id` (+ subdomain), siap ditambah OAuth/SAML.
+2. **Wewenang persetujuan**: peran `APPROVER` digabungkan ke **Petugas** (`OFFICER`) bersama **Admin**; semua pengajuan peminjam biasa wajib persetujuan.
+3. **Pelacakan barang**: per jumlah stok (bukan per kode aset unit).
+4. **Sanksi keterlambatan**: penandaan `OVERDUE` dan pengingat otomatis; denda/poin ditunda ke fase 2.
+5. **Peminjam eksternal**: tidak didukung.
+6. **Saluran notifikasi**: email (Resend di produksi); WhatsApp/push ditunda ke fase 2.
+7. **Hosting & infrastruktur**: Vercel (serverless `sin1`), Neon Postgres + Neon Object Storage (`uploads`), dan Upstash Redis.
 
 ## 16. Lampiran / Glosarium
 

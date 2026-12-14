@@ -2,6 +2,10 @@
 
 import { useState } from "react";
 import {
+  AuditLogManagement,
+  type AuditLogItem,
+} from "@/components/master/audit-log-management";
+import {
   CategoryManagement,
   type ManagedCategory,
 } from "@/components/master/category-management";
@@ -10,14 +14,7 @@ import {
   type ManagedUser,
 } from "@/components/master/user-management";
 
-export interface AuditLogItem {
-  id: string;
-  actorId: string | null;
-  action: string;
-  entity: string;
-  entityId: string;
-  createdAt: string;
-}
+export type { AuditLogItem };
 
 interface AdminTabsProps {
   users: ManagedUser[];
@@ -81,32 +78,7 @@ export function AdminTabs({
       ) : null}
 
       {activeTab === "audit" ? (
-        <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-xs">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase text-slate-700">
-              <tr>
-                <th className="px-4 py-3">Waktu (WIB)</th>
-                <th className="px-4 py-3">Aksi</th>
-                <th className="px-4 py-3">Entitas</th>
-                <th className="px-4 py-3">ID Objek</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {auditLogs.map((log) => (
-                <tr key={log.id}>
-                  <td className="px-4 py-3 text-slate-700">{log.createdAt}</td>
-                  <td className="px-4 py-3 font-medium text-slate-900">
-                    {log.action}
-                  </td>
-                  <td className="px-4 py-3 text-slate-700">{log.entity}</td>
-                  <td className="px-4 py-3 font-mono text-xs text-slate-600">
-                    {log.entityId}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <AuditLogManagement auditLogs={auditLogs} />
       ) : null}
     </div>
   );

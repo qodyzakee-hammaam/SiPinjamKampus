@@ -1,3 +1,5 @@
+import { ListPageSkeleton } from "@/components/page-skeletons";
+
 export default function Loading() {
-  return <p role="status">Memuat antrean persetujuan…</p>;
+  return <ListPageSkeleton label="Memuat antrean persetujuan…" />;
 }

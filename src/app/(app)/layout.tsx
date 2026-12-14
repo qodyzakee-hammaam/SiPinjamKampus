@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { logout } from "@/app/login/actions";
 import { AppShell } from "@/components/app-shell";
+import { AppShellSkeleton } from "@/components/page-skeletons";
 import { requireRole } from "@/lib/auth/session";
 
 async function Workspace({ children }: { children: React.ReactNode }) {
@@ -14,13 +15,7 @@ async function Workspace({ children }: { children: React.ReactNode }) {
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
-    <Suspense
-      fallback={
-        <p role="status" className="p-6 text-slate-700">
-          Memuat ruang kerja…
-        </p>
-      }
-    >
+    <Suspense fallback={<AppShellSkeleton />}>
       <Workspace>{children}</Workspace>
     </Suspense>
   );

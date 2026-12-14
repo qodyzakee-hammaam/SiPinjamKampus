@@ -66,7 +66,7 @@ for (const account of ["petugas", "admin"]) {
   });
 }
 
-for (const account of ["penyetuju", "peminjam1"]) {
+for (const account of ["peminjam1"]) {
   test(`${account} cannot access item history or the CSV endpoint`, async ({
     page,
   }) => {

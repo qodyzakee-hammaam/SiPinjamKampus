@@ -1,14 +1,12 @@
 import { NextResponse } from "next/server";
 import { AuthorizationError } from "@/lib/auth/rbac";
 import { requireApiRole } from "@/lib/auth/session";
-import { readLocalUpload } from "@/lib/storage/provider";
+import { readStoredFile } from "@/lib/storage/provider";
 import { db } from "@/lib/db";
-import { getMimeTypeFromKey, getStorageDriver } from "@/lib/storage/config";
 import {
   isLoanDocumentForUser,
   loanDocumentOwner,
 } from "@/lib/storage/loan-document";
-import { readPrivateBlob } from "@/lib/storage/private-blob";
 import {
   handoverPhotoOwner,
   isHandoverPhotoForOfficer,
@@ -48,10 +46,7 @@ export async function GET(
           if (!handover) return new Response(null, { status: 404 });
         }
       } else {
-        if (
-          user.id !== owner &&
-          !["APPROVER", "OFFICER", "ADMIN"].includes(user.role)
-        )
+        if (user.id !== owner && !["OFFICER", "ADMIN"].includes(user.role))
           return new Response(null, { status: 403 });
         // Submitted references survive signing-key rotation; only the owner may preview an unattached upload.
         if (user.id !== owner || !isLoanDocumentForUser(reference, owner)) {
@@ -62,15 +57,12 @@ export async function GET(
           if (!loan) return new Response(null, { status: 404 });
         }
       }
-      const contentType = getMimeTypeFromKey(pathname);
-      const file =
-        getStorageDriver() === "local"
-          ? (await readLocalUpload(key.slice(0, 3)))?.data
-          : await readPrivateBlob(pathname, contentType);
-      if (!file) return new Response(null, { status: 404 });
-      return new Response(Buffer.isBuffer(file) ? new Uint8Array(file) : file, {
+      const stored = await readStoredFile(key.slice(0, 3));
+      if (!stored) return new Response(null, { status: 404 });
+      return new Response(new Uint8Array(stored.data), {
         headers: {
-          "Content-Type": contentType,
+          "Content-Type": stored.contentType,
+          "Content-Length": String(stored.data.byteLength),
           "Content-Disposition": isPhoto
             ? "inline"
             : 'attachment; filename="dokumen-pendukung.pdf"',
@@ -85,7 +77,7 @@ export async function GET(
       !/^[a-zA-Z0-9._-]+$/.test(key[1])
     )
       return new Response(null, { status: 404 });
-    const file = await readLocalUpload(key);
+    const file = await readStoredFile(key);
     if (!file) {
       return NextResponse.json(
         { error: "Berkas tidak ditemukan." },

@@ -14,8 +14,7 @@ describe("campus navigation permissions", () => {
   const common = ["katalog", "pengajuan", "peminjaman-saya"];
   const expected: Record<Role, string[]> = {
     BORROWER: common,
-    OFFICER: [...common, "dashboard", "petugas", "barang"],
-    APPROVER: [...common, "dashboard", "persetujuan"],
+    OFFICER: [...common, "dashboard", "persetujuan", "petugas", "barang"],
     ADMIN: [
       ...common,
       "dashboard",
@@ -61,14 +60,9 @@ describe("role access guard", () => {
       "Peminjam",
       "Petugas",
     ]);
-    expect(getSectionGroups("APPROVER").map((group) => group.title)).toEqual([
-      "Peminjam",
-      "Penyetuju",
-    ]);
     expect(getSectionGroups("ADMIN").map((group) => group.title)).toEqual([
       "Peminjam",
       "Petugas",
-      "Penyetuju",
       "Admin",
     ]);
     expect(

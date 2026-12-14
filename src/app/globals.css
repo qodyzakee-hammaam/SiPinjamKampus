@@ -69,6 +69,21 @@ body {
   animation-delay: 120ms;
 }
 
+@keyframes inline-edit-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.inline-edit-enter {
+  animation: inline-edit-reveal 180ms ease-out both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .btn {
     transition: none;
@@ -76,7 +91,8 @@ body {
   .btn:hover {
     transform: none;
   }
-  .landing-enter {
+  .landing-enter,
+  .inline-edit-enter {
     animation: none;
   }
 }

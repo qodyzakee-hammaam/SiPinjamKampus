@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { ArrowUpRight, FileCheck, FileText } from "lucide-react";
+import { BackLink } from "@/components/back-link";
 import { notFound } from "next/navigation";
 import { requireRole } from "@/lib/auth/session";
 import { formatJakartaDateTime } from "@/lib/date";
@@ -19,9 +21,7 @@ export default async function LoanDetail({
   if (!loan) notFound();
   return (
     <div className="grid max-w-2xl gap-4">
-      <Link href="/peminjaman-saya" className="text-primary-900 underline">
-        Kembali ke Peminjaman Saya
-      </Link>
+      <BackLink href="/peminjaman-saya">Kembali ke Peminjaman Saya</BackLink>
       <h1 className="text-3xl font-bold">{loan.code}</h1>
       <section className="grid gap-2 rounded-xl border border-slate-200 bg-white p-5">
         <h2 className="text-xl font-semibold">Ringkasan peminjaman</h2>
@@ -42,9 +42,13 @@ export default async function LoanDetail({
           ))}
         </ul>
         {loan.documentUrl?.startsWith("/api/uploads/documents/") && (
-          <a className="text-primary-900 underline" href={loan.documentUrl}>
-            Buka dokumen pendukung
-          </a>
+          <div className="pt-1">
+            <a className="btn btn-outline btn-sm w-fit" href={loan.documentUrl}>
+              <FileText aria-hidden="true" className="size-4" />
+              <span>Buka dokumen pendukung</span>
+              <ArrowUpRight aria-hidden="true" className="size-3.5" />
+            </a>
+          </div>
         )}
         {loan.cancelReason && <p>{loan.cancelReason}</p>}
         {loan.approvals.length > 0 && (
@@ -67,15 +71,25 @@ export default async function LoanDetail({
             </ol>
           </>
         )}
-        {loan.handovers.map((h) => (
-          <Link
-            key={h.id}
-            className="underline"
-            href={`/peminjaman-saya/${loan.id}/bukti/${h.id}`}
-          >
-            Bukti {h.type === "CHECKOUT" ? "pengambilan" : "pengembalian"}
-          </Link>
-        ))}
+        {loan.handovers.length > 0 ? (
+          <div className="flex flex-wrap gap-2.5 border-t border-slate-100 pt-3">
+            {loan.handovers.map((h) => (
+              <Link
+                key={h.id}
+                className={`btn btn-sm w-full sm:w-auto ${
+                  h.type === "CHECKOUT" ? "btn-primary" : "btn-outline"
+                }`}
+                href={`/peminjaman-saya/${loan.id}/bukti/${h.id}`}
+              >
+                <FileCheck aria-hidden="true" className="size-4" />
+                <span>
+                  Bukti {h.type === "CHECKOUT" ? "pengambilan" : "pengembalian"}
+                </span>
+                <ArrowUpRight aria-hidden="true" className="size-3.5" />
+              </Link>
+            ))}
+          </div>
+        ) : null}
       </section>
       {loan.status === "DRAFT" && (
         <section>

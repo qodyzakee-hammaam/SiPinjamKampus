@@ -4,7 +4,7 @@ import { pendingLoans } from "@/server/services/approval-service";
 import { ApprovalForm } from "@/components/approval-form";
 
 export default async function ApprovalQueue() {
-  await requireRole("APPROVER", "ADMIN");
+  await requireRole("OFFICER", "ADMIN");
   const loans = await pendingLoans();
   return (
     <div className="grid max-w-3xl gap-4">

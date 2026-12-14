@@ -23,21 +23,21 @@ Dokumen ini adalah instruksi untuk AI coding agent (Claude Code, Cursor, Codex, 
 
 | Lapisan | Pilihan |
 |---|---|
-| Framework | Next.js 14+ (App Router) + TypeScript (strict) |
-| UI | Tailwind CSS + shadcn/ui + lucide-react |
-| Basis data | PostgreSQL terkelola: **Neon** (via Vercel Marketplace; alternatif Supabase). Lokal: PostgreSQL 16 di Docker |
-| ORM | Prisma |
-| Autentikasi | Auth.js (NextAuth) — Credentials (email kampus + password) dan siap ditambah provider OAuth/SSO |
+| Framework | Next.js 16 (App Router) + TypeScript (strict) |
+| UI | Tailwind CSS v4 + lucide-react + komponen UI kustom (`src/components/ui`) |
+| Basis data | PostgreSQL terkelola: **Neon** (lokal: PostgreSQL 16 di Docker) |
+| ORM | Prisma 7 (`@prisma/adapter-pg`) |
+| Autentikasi | Auth.js v5 (NextAuth) — Credentials (email `@paramadina.ac.id` + subdomain, password) + pendaftaran mandiri `/daftar`, siap ditambah OAuth/SSO |
 | Validasi | Zod (bersama untuk client dan server) |
 | Form | React Hook Form + `@hookform/resolvers/zod` |
 | Email | Abstraksi `MailProvider`: **Resend** di produksi, SMTP/Mailpit di lokal; template React Email |
-| Penyimpanan berkas | Abstraksi `StorageProvider`: **Vercel Blob** di produksi (client upload), folder lokal hanya untuk dev |
+| Penyimpanan berkas | **Neon Object Storage** (bucket `uploads` di `neon.ts` via `files-sdk/neon`); fallback tabel `StoredFile` PostgreSQL hanya untuk tes luring tanpa kredensial S3 |
 | Job terjadwal | **Vercel Cron** memanggil endpoint terproteksi (lihat bagian 5.7 dan 12) |
 | Tes | Vitest (unit/integrasi), Playwright (E2E) |
 | Kualitas | ESLint, Prettier, Husky + lint-staged, Commitlint |
-| Deploy | **Vercel** (Preview per PR, Production dari `main`). `docker-compose` hanya untuk dev lokal (postgres + mailpit) |
+| Deploy | **Vercel** (Production dari `main`, region `sin1`). `docker-compose` hanya untuk dev lokal (postgres + mailpit) |
 | CI | GitHub Actions: lint, typecheck, test, build (deploy ditangani Git integration Vercel) |
-| Rate limiting | Upstash Redis (`@upstash/ratelimit`), karena memori proses tidak persisten di serverless |
+| Rate limiting, Cache & Realtime | Upstash Redis (`@upstash/ratelimit`, `@upstash/redis`) — throttling login/daftar/unggah, cache *read-through*, dan versi sinkronisasi `/api/sync` |
 
 ---
 
@@ -70,7 +70,9 @@ sipinjam-kampus/
 │  │  └─ api/
 │  │     ├─ auth/[...nextauth]/
 │  │     ├─ cron/
-│  │     └─ blob/              # handler client upload (Vercel Blob)
+│  │     ├─ blob/              # unggah ke Neon Object Storage (uploads)
+│  │     ├─ sync/              # token versi sinkronisasi realtime
+│  │     └─ uploads/[...key]/  # unduhan berkas terotorisasi
 │  ├─ components/
 │  ├─ lib/
 │  │  ├─ auth/              # sesi, RBAC
@@ -98,7 +100,7 @@ sipinjam-kampus/
 Implementasikan di `prisma/schema.prisma`. Sesuaikan detail bila perlu, tetapi pertahankan invarian di bagian 4.
 
 ```prisma
-enum Role { BORROWER OFFICER APPROVER ADMIN }
+enum Role { BORROWER OFFICER ADMIN }
 enum LoanStatus { DRAFT PENDING APPROVED REJECTED CHECKED_OUT RETURNED OVERDUE CANCELLED }
 enum ItemStatus { ACTIVE INACTIVE }
 enum UnitCondition { GOOD MINOR_DAMAGE DAMAGED LOST }
@@ -126,7 +128,7 @@ model Category {
   name             String  @unique
   maxDurationDays  Int     @default(3)
   maxQuantity      Int     @default(5)
-  requiresApproval Boolean @default(false)
+  requiresApproval Boolean @default(true)
   requiresDocument Boolean @default(false)
   items            Item[]
 }
@@ -232,7 +234,7 @@ model AuditLog {
    - Pengecekan dan penyimpanan dilakukan **dalam satu transaksi** dengan penguncian (`SELECT ... FOR UPDATE` pada baris `Item`, atau isolation `Serializable`) agar aman dari *race condition*.
 2. `dueAt` harus setelah `pickupAt`; `pickupAt` tidak boleh di masa lalu; durasi tidak melebihi `Category.maxDurationDays`; jumlah tidak melebihi `maxQuantity` kategori.
 3. Barang berstatus `INACTIVE` atau stok efektif 0 tidak dapat diajukan.
-4. Peminjaman yang berisi barang dari kategori dengan `requiresApproval = true` masuk `PENDING`; selain itu langsung `APPROVED`.
+4. Peminjaman dari peran `BORROWER` selalu masuk `PENDING`; untuk peran lain, kategori `requiresApproval = true` masuk `PENDING`, selain itu langsung `APPROVED`.
 5. Kategori `requiresDocument = true` wajib memiliki `documentUrl` saat diajukan.
 6. **Transisi status yang sah saja** (state machine di satu tempat, `loan-state.ts`):
    - `PENDING → APPROVED | REJECTED | CANCELLED`
@@ -244,7 +246,7 @@ model AuditLog {
 8. Setiap perubahan status menulis `AuditLog` dan membuat `Notification` untuk pihak terkait.
 9. Handover `CHECKOUT` hanya untuk peminjaman `APPROVED`; handover `RETURN` hanya untuk `CHECKED_OUT`/`OVERDUE`.
 10. Jika pengembalian berkondisi `DAMAGED`/`LOST`, tambah `unavailableStock` sesuai jumlah dan catat insiden pada `AuditLog`.
-11. Riwayat (`Handover`, `Approval`, `AuditLog`) **tidak boleh dihapus atau diubah** lewat aplikasi.
+11. Riwayat `Handover` dan `Approval` **tidak boleh dihapus atau diubah** lewat aplikasi. `AuditLog` hanya dapat dipangkas oleh Admin sesuai jangka waktu retensi (`pruneAuditLogsAction`) dengan pencatatan entri `AUDIT_LOGS_PRUNED` (keputusan pemilik di `docs/DECISIONS.md`).
 
 ---
 
@@ -256,15 +258,15 @@ model AuditLog {
 - Middleware melindungi semua rute `(app)`; helper `requireRole(...roles)` untuk server action dan route handler.
 - Matriks izin:
 
-| Aksi | Borrower | Approver | Officer | Admin |
-|---|:-:|:-:|:-:|:-:|
-| Lihat katalog | ✓ | ✓ | ✓ | ✓ |
-| Ajukan / batalkan pinjaman sendiri | ✓ | ✓ | ✓ | ✓ |
-| Setujui / tolak | | ✓ | | ✓ |
-| Serah terima & pengembalian | | | ✓ | ✓ |
-| Kelola barang & stok | | | ✓ | ✓ |
-| Kelola pengguna, kategori, aturan | | | | ✓ |
-| Lihat semua peminjaman & dashboard | | ✓ | ✓ | ✓ |
+| Aksi | Borrower | Officer | Admin |
+|---|:-:|:-:|:-:|
+| Lihat katalog | ✓ | ✓ | ✓ |
+| Ajukan / batalkan pinjaman sendiri | ✓ | ✓ | ✓ |
+| Setujui / tolak / minta revisi | | ✓ | ✓ |
+| Serah terima & pengembalian | | ✓ | ✓ |
+| Kelola barang & stok | | ✓ | ✓ |
+| Kelola pengguna, kategori, aturan & retensi audit | | | ✓ |
+| Lihat semua peminjaman & dashboard | | ✓ | ✓ |
 
 ### 5.2 Katalog & Ketersediaan
 - Halaman daftar dengan pencarian, filter kategori, dan filter tanggal (menampilkan stok tersedia untuk rentang tersebut).
@@ -278,14 +280,14 @@ model AuditLog {
 - Setelah sukses: tampilkan ringkasan dan kirim email konfirmasi.
 
 ### 5.4 Persetujuan
-- Halaman antrean untuk Approver: daftar `PENDING`, detail, tombol Setujui / Tolak (alasan wajib) / Minta Revisi.
+- Halaman antrean untuk Petugas (`OFFICER`) & Admin (`ADMIN`): daftar `PENDING`, detail, tombol Setujui / Tolak (alasan wajib) / Minta Revisi.
 - Keputusan menulis `Approval`, mengubah status, mengirim notifikasi ke peminjam.
 - Saat revisi diminta, peminjam dapat mengubah pengajuan dan mengajukan ulang (kembali ke `PENDING`).
 
 ### 5.5 Serah Terima & Pengembalian (Petugas)
-- Dashboard petugas: pengambilan hari ini, pengembalian hari ini, terlambat, menunggu persetujuan.
-- Form serah terima: periksa daftar barang, kondisi, catatan, unggah foto (maks. 5, maks. 5 MB/foto, tipe `image/jpeg|png|webp`). Unggah dilakukan **langsung dari browser ke Vercel Blob (client upload)** dengan token dari `/api/blob`, agar tidak terkena batas ukuran body request fungsi serverless.
-- Halaman **bukti serah terima** (halaman ber-CSS print dengan tombol Cetak/Simpan PDF; hindari dependensi biner berat yang tidak cocok untuk serverless) berisi kode, identitas peminjam, daftar barang, kondisi, waktu, petugas.
+- Dashboard petugas (`Ringkasan Peminjaman`): pengambilan hari ini, pengembalian hari ini, terlambat, menunggu persetujuan, serta tombol aksi cepat ke Serah Terima dan Antrean Persetujuan.
+- Form serah terima: periksa daftar barang per kondisi, catatan, unggah 1–5 foto kondisi (maks. 4 MB/foto, tipe `image/jpeg|png|webp`) langsung ke bucket Neon Object Storage `uploads` melalui `POST /api/blob`, serta galeri foto kondisi pada halaman detail serah terima dan bukti.
+- Halaman **bukti serah terima** (halaman ber-CSS print dengan tombol Cetak/Simpan PDF; hindari dependensi biner berat yang tidak cocok untuk serverless) berisi kode, identitas peminjam, daftar barang, kondisi, galeri foto kondisi, waktu, dan petugas.
 - Pengembalian: bandingkan dengan kondisi awal, tandai kondisi akhir, proses efek stok sesuai invarian #10.
 
 ### 5.6 Manajemen Barang & Aturan (Petugas/Admin)
@@ -330,7 +332,7 @@ Centang `[x]` saat selesai.
 - [x] ESLint, Prettier, Husky, lint-staged, Commitlint
 - [x] Docker Compose untuk dev lokal (postgres, mailpit), `.env.example`
 - [x] Prisma terpasang, migrasi awal dari skema bagian 3
-- [x] Seed: 1 admin, 1 petugas, 1 penyetuju, 3 peminjam, 4 kategori, ±15 barang contoh
+- [x] Seed: 1 admin, 1 petugas, 3 peminjam, 4 kategori, 15 barang contoh
 - [x] CI GitHub Actions (lint, typecheck, test, build)
 - [x] Proyek Vercel terhubung ke repo dan Neon Production. Preview dilewati sesuai keputusan pemilik di `docs/DECISIONS.md`.
 - [x] `postinstall: prisma generate`, skrip `vercel-build`, `vercel.json` (region, crons), Prisma Client singleton
@@ -369,7 +371,7 @@ Centang `[x]` saat selesai.
 
 ### Fase 5 — Persetujuan
 - [x] State machine `loan-state.ts` + tes seluruh transisi sah dan tidak sah
-- [x] Antrean & keputusan penyetuju, alur revisi
+- [x] Antrean & keputusan persetujuan (Petugas/Admin), alur revisi
 - [x] Notifikasi perubahan status
 
 **DoD**: alur PENDING → APPROVED/REJECTED/REVISION berjalan end-to-end dengan audit dan notifikasi.
@@ -456,12 +458,12 @@ Proyek dianggap **selesai** bila semua poin berikut benar:
 | Pertanyaan | Default yang dipakai agent |
 |---|---|
 | SSO kampus | Belum ada; gunakan Credentials, arsitektur siap tambah provider OAuth/SAML |
-| Siapa menyetujui | Peran `APPROVER`; kategori "Elektronik" dan "Audio/Visual" `requiresApproval = true` |
+| Siapa menyetujui | Peran `OFFICER` (Petugas) dan `ADMIN`; peran `APPROVER` digabungkan ke `OFFICER` |
 | Pelacakan barang | Per jumlah stok (bukan per unit/kode aset) |
 | Sanksi keterlambatan | Hanya penandaan `OVERDUE` + pengingat; denda/poin ditunda ke fase 2 |
 | Peminjam eksternal | Tidak didukung |
 | Saluran notifikasi | Email; WhatsApp/push ditunda |
-| Hosting | **Vercel** (serverless), database Neon, file di Vercel Blob |
+| Hosting & Storage | **Vercel** (serverless), database Neon Postgres, berkas di **Neon Object Storage** (`uploads`), cache/sync/rate-limit di **Upstash Redis** |
 | Frekuensi cron | Harian (kompatibel paket Hobby); bisa diperpendek di paket Pro |
 | Email produksi | Resend (butuh domain pengirim terverifikasi) |
 
@@ -474,7 +476,7 @@ Seed kategori awal:
 | Perlengkapan Acara | 5 | 20 | Ya | Tidak |
 | Peralatan Umum | 2 | 5 | Ya | Tidak |
 
-Semua kategori wajib persetujuan agar tidak ada peminjaman yang lolos tanpa keputusan petugas/penyetuju (keputusan pemilik proyek, lihat `docs/DECISIONS.md`). Admin masih dapat mematikan persetujuan per kategori lewat menu Administrasi.
+Semua kategori wajib persetujuan dan setiap pengajuan dari peran `BORROWER` selalu masuk `PENDING` agar tidak ada peminjaman yang lolos tanpa keputusan Petugas atau Admin (keputusan pemilik proyek, lihat `docs/DECISIONS.md`).
 
 ---
 
@@ -512,9 +514,11 @@ SMTP_USER=
 SMTP_PASS=
 MAIL_FROM="SiPinjam Kampus <no-reply@paramadina.ac.id>"
 ALLOWED_EMAIL_DOMAINS=paramadina.ac.id
-STORAGE_DRIVER=local            # local (dev) | vercel-blob (produksi)
-UPLOAD_DIR=./uploads            # hanya dev
-BLOB_READ_WRITE_TOKEN=
+NEON_STORAGE_BUCKET=uploads
+AWS_ACCESS_KEY_ID=
+AWS_SECRET_ACCESS_KEY=
+AWS_ENDPOINT_URL_S3=
+AWS_REGION=
 CRON_SECRET=ganti-dengan-string-acak
 NO_SHOW_HOURS=24
 UPSTASH_REDIS_REST_URL=
@@ -547,8 +551,8 @@ Jika terblokir (info kurang, dependensi gagal, konflik PRD), **berhenti di titik
 
 | Batasan | Konsekuensi untuk kode |
 |---|---|
-| Filesystem fungsi bersifat sementara/read-only | Semua berkas pengguna ke Vercel Blob; jangan menulis ke `/uploads` di produksi |
-| Ukuran body request fungsi terbatas (sekitar 4,5 MB) | Unggah foto/dokumen lewat client upload langsung ke Blob |
+| Filesystem fungsi bersifat sementara/read-only | Semua berkas pengguna ke Neon Object Storage (`uploads`); jangan menulis ke `/uploads` |
+| Ukuran body request fungsi terbatas (sekitar 4,5 MB) | Batas unggahan ditetapkan 4 MB per berkas di `POST /api/blob` |
 | Tidak ada proses latar permanen | Tidak ada `node-cron`/worker; gunakan Vercel Cron dan proses ringan per request |
 | Fungsi bisa dingin/mati kapan saja, banyak instans paralel | Tidak ada state di memori (cache, rate limit, antrean); gunakan DB/Redis |
 | Durasi eksekusi fungsi terbatas | Pekerjaan cron dibagi per batch; atur `maxDuration` |
@@ -583,11 +587,11 @@ Jika terblokir (info kurang, dependensi gagal, konflik PRD), **berhenti di titik
 }
 ```
 
-### 12.4 Penyimpanan Berkas (Vercel Blob)
+### 12.4 Penyimpanan Berkas (Neon Object Storage)
 
-- Implementasikan `StorageProvider` dengan dua driver: `local` (dev) dan `vercel-blob` (produksi).
-- Route `/api/blob` memakai `handleUpload` dari `@vercel/blob/client` untuk menerbitkan token unggah; **wajib** memeriksa sesi dan peran, membatasi tipe konten (`image/jpeg|png|webp`, `application/pdf` untuk dokumen) dan ukuran maksimum.
-- Simpan hanya URL/pathname di DB. Gunakan nama berkas acak (`addRandomSuffix`) dan tampilkan URL hanya kepada pengguna yang berwenang. Dokumen pendukung bisa bersifat sensitif; catat di `docs/DECISIONS.md` pilihan akses (public URL acak vs. private bila tersedia) beserta alasannya.
+- Bucket `uploads` (`private`) dideklarasikan di `neon.ts` dan di-deploy lewat `neon deploy` (`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_ENDPOINT_URL_S3`, `AWS_REGION`).
+- Route `POST /api/blob` memeriksa sesi, peran per cakupan, rate limit, tipe konten (`image/jpeg|png|webp`, `application/pdf`), ukuran maksimum 4 MB, dan *magic bytes* sebelum menyimpan objek lewat `files-sdk/neon` (`src/lib/storage/provider.ts`).
+- Unduhan disajikan melalui `GET /api/uploads/[...key]` dengan verifikasi izin dan tanda tangan HMAC `AUTH_SECRET` untuk dokumen & foto serah terima. Pada pengujian luring tanpa kredensial S3, berkas disimpan di tabel `StoredFile` PostgreSQL.
 
 ### 12.5 Cron di Vercel
 
@@ -604,7 +608,7 @@ Jika terblokir (info kurang, dependensi gagal, konflik PRD), **berhenti di titik
 | `AUTH_SECRET` | acak | acak (berbeda) | acak (berbeda) |
 | `CRON_SECRET` | acak | acak | acak |
 | `MAIL_DRIVER`, `RESEND_API_KEY`, `MAIL_FROM` | smtp/Mailpit | resend (atau log saja) | resend |
-| `STORAGE_DRIVER`, `BLOB_READ_WRITE_TOKEN` | local | vercel-blob | vercel-blob |
+| `NEON_STORAGE_BUCKET`, `AWS_*` | opsional (via `neon deploy`) | bucket branch preview | bucket `uploads` branch production |
 | `UPSTASH_REDIS_REST_URL/TOKEN` | opsional | ya | ya |
 | `ALLOWED_EMAIL_DOMAINS`, `NO_SHOW_HOURS`, `APP_TIMEZONE` | ya | ya | ya |
 
@@ -612,7 +616,7 @@ Jangan mengirim email nyata dari Preview ke pengguna sungguhan; di Preview, arah
 
 ### 12.7 Header Keamanan
 
-Atur di `next.config` (`headers()`): `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, `X-Frame-Options: DENY`, dan CSP yang mengizinkan domain Vercel Blob untuk gambar. Uji bahwa halaman tidak rusak setelah CSP diterapkan.
+Atur di `next.config.ts` (`headers()`): `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, `X-Frame-Options: DENY`, dan CSP ketat (`default-src 'self'`, `connect-src 'self'`, `object-src 'none'`). Uji bahwa halaman tidak rusak setelah CSP diterapkan.
 
 ### 12.8 Smoke Test Pasca-Deploy
 
@@ -622,7 +626,7 @@ Jalankan manual (atau lewat Playwright terhadap URL deployment) setelah setiap d
 2. Login sebagai tiap peran (akun uji) berhasil dan menu sesuai peran.
 3. Katalog tampil dengan data dan stok yang benar.
 4. Pengajuan baru berhasil dibuat dan email konfirmasi diterima.
-5. Unggah foto ke Blob berhasil dan gambar tampil.
+5. Unggah foto & PDF ke bucket Neon Object Storage `uploads` berhasil dan gambar/dokumen tampil sesuai izin.
 6. Panggilan manual endpoint cron dengan `CRON_SECRET` yang benar mengembalikan 200; tanpa secret mengembalikan 401.
 7. Log fungsi di dashboard Vercel tidak menampilkan galat.
 

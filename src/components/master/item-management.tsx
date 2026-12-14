@@ -3,10 +3,30 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { useState, useTransition } from "react";
+import { Fragment, useState, useTransition } from "react";
 import { useForm, useWatch, type Resolver } from "react-hook-form";
-import { Boxes, Edit3, Plus, Power, Trash2, Wrench } from "lucide-react";
+import {
+  Boxes,
+  Edit3,
+  History,
+  MapPin,
+  Plus,
+  Power,
+  Trash2,
+  Wrench,
+  X,
+} from "lucide-react";
 import { FileUploadField } from "@/components/file-upload-field";
+import {
+  editingRowClass,
+  InlineEditRow,
+} from "@/components/master/inline-edit-row";
+import {
+  RowActionButton,
+  RowActionDivider,
+  RowActions,
+} from "@/components/ui/row-actions";
+import { notifyRealtimeMutation } from "@/lib/realtime-client";
 import type { ItemStatus } from "@/generated/prisma/enums";
 import {
   itemSchema,
@@ -45,6 +65,9 @@ interface ItemManagementProps {
   items: ManagedItem[];
   categories: CategoryOption[];
 }
+
+const fieldClassName =
+  "mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-primary-700 focus:outline-2 focus:outline-primary-700";
 
 export function ItemManagement({ items, categories }: ItemManagementProps) {
   const router = useRouter();
@@ -101,6 +124,10 @@ export function ItemManagement({ items, categories }: ItemManagementProps) {
   }
 
   function openEdit(item: ManagedItem) {
+    if (editingItem?.id === item.id) {
+      setEditingItem(null);
+      return;
+    }
     setShowCreateForm(false);
     setAdjustingItem(null);
     setEditingItem(item);
@@ -118,6 +145,10 @@ export function ItemManagement({ items, categories }: ItemManagementProps) {
   }
 
   function openAdjust(item: ManagedItem) {
+    if (adjustingItem?.id === item.id) {
+      setAdjustingItem(null);
+      return;
+    }
     setShowCreateForm(false);
     setEditingItem(null);
     setAdjustingItem(item);
@@ -159,6 +190,7 @@ export function ItemManagement({ items, categories }: ItemManagementProps) {
       });
       setEditingItem(null);
       setShowCreateForm(false);
+      notifyRealtimeMutation(["inventory", "admin"]);
       router.refresh();
     });
   }
@@ -191,6 +223,7 @@ export function ItemManagement({ items, categories }: ItemManagementProps) {
         text: `Stok tidak tersedia untuk "${adjustingItem.name}" diperbarui menjadi ${result.data.unavailableStock} unit.`,
       });
       setAdjustingItem(null);
+      notifyRealtimeMutation(["inventory", "admin"]);
       router.refresh();
     });
   }
@@ -212,6 +245,7 @@ export function ItemManagement({ items, categories }: ItemManagementProps) {
             ? `Barang "${item.name}" diaktifkan kembali.`
             : `Barang "${item.name}" dinonaktifkan.`,
       });
+      notifyRealtimeMutation(["inventory", "admin"]);
       router.refresh();
     });
   }
@@ -230,11 +264,202 @@ export function ItemManagement({ items, categories }: ItemManagementProps) {
           ? `Barang "${item.name}" memiliki riwayat peminjaman sehingga dinonaktifkan.`
           : `Barang "${item.name}" dihapus permanen.`,
       });
+      notifyRealtimeMutation(["inventory", "admin"]);
       router.refresh();
     });
   }
 
-  const formOpen = showCreateForm || editingItem !== null;
+  const itemFormFields = (
+    <form
+      onSubmit={form.handleSubmit(submitItem)}
+      className="grid gap-4 md:grid-cols-2"
+      noValidate
+    >
+      <div>
+        <label
+          htmlFor="item-name"
+          className="block text-sm font-medium text-slate-900"
+        >
+          Nama barang
+        </label>
+        <input
+          id="item-name"
+          type="text"
+          {...form.register("name")}
+          className={fieldClassName}
+        />
+        {form.formState.errors.name ? (
+          <p className="mt-1 text-xs text-red-700">
+            {form.formState.errors.name.message}
+          </p>
+        ) : null}
+      </div>
+
+      <div>
+        <label
+          htmlFor="item-category"
+          className="block text-sm font-medium text-slate-900"
+        >
+          Kategori
+        </label>
+        <select
+          id="item-category"
+          {...form.register("categoryId")}
+          className={fieldClassName}
+        >
+          {categories.map((cat) => (
+            <option key={cat.id} value={cat.id}>
+              {cat.name}
+            </option>
+          ))}
+        </select>
+        {form.formState.errors.categoryId ? (
+          <p className="mt-1 text-xs text-red-700">
+            {form.formState.errors.categoryId.message}
+          </p>
+        ) : null}
+      </div>
+
+      <div>
+        <label
+          htmlFor="item-location"
+          className="block text-sm font-medium text-slate-900"
+        >
+          Lokasi penyimpanan
+        </label>
+        <input
+          id="item-location"
+          type="text"
+          {...form.register("location")}
+          className={fieldClassName}
+        />
+        {form.formState.errors.location ? (
+          <p className="mt-1 text-xs text-red-700">
+            {form.formState.errors.location.message}
+          </p>
+        ) : null}
+      </div>
+
+      <div>
+        <label
+          htmlFor="item-status"
+          className="block text-sm font-medium text-slate-900"
+        >
+          Status
+        </label>
+        <select
+          id="item-status"
+          {...form.register("status")}
+          className={fieldClassName}
+        >
+          <option value="ACTIVE">Aktif</option>
+          <option value="INACTIVE">Nonaktif</option>
+        </select>
+      </div>
+
+      <div>
+        <label
+          htmlFor="item-total-stock"
+          className="block text-sm font-medium text-slate-900"
+        >
+          Total stok
+        </label>
+        <input
+          id="item-total-stock"
+          type="number"
+          min={0}
+          {...form.register("totalStock")}
+          className={fieldClassName}
+        />
+        {form.formState.errors.totalStock ? (
+          <p className="mt-1 text-xs text-red-700">
+            {form.formState.errors.totalStock.message}
+          </p>
+        ) : null}
+      </div>
+
+      <div>
+        <label
+          htmlFor="item-unavailable-stock"
+          className="block text-sm font-medium text-slate-900"
+        >
+          Stok rusak / perbaikan
+        </label>
+        <input
+          id="item-unavailable-stock"
+          readOnly={Boolean(editingItem)}
+          type="number"
+          min={0}
+          {...form.register("unavailableStock")}
+          className={`${fieldClassName} read-only:bg-slate-100 read-only:text-slate-600`}
+        />
+        {editingItem ? (
+          <p className="mt-1 text-xs text-slate-500">
+            Gunakan tombol Stok untuk mengubah stok rusak beserta alasan audit.
+          </p>
+        ) : null}
+        {form.formState.errors.unavailableStock ? (
+          <p className="mt-1 text-xs text-red-700">
+            {form.formState.errors.unavailableStock.message}
+          </p>
+        ) : null}
+      </div>
+
+      <div className="md:col-span-2">
+        <label
+          htmlFor="item-description"
+          className="block text-sm font-medium text-slate-900"
+        >
+          Deskripsi barang
+        </label>
+        <textarea
+          id="item-description"
+          rows={3}
+          {...form.register("description")}
+          className={fieldClassName}
+        />
+        {form.formState.errors.description ? (
+          <p className="mt-1 text-xs text-red-700">
+            {form.formState.errors.description.message}
+          </p>
+        ) : null}
+      </div>
+
+      <div className="md:col-span-2">
+        <FileUploadField
+          id="item-photo-upload"
+          label="Foto barang (opsional)"
+          scope="item-photo"
+          accept="image/jpeg,image/png,image/webp"
+          helperText="Format JPEG, PNG, atau WebP, ukuran maksimal 4 MB."
+          value={photoUrl ?? ""}
+          onChange={(url) =>
+            form.setValue("photoUrl", url, { shouldDirty: true })
+          }
+        />
+      </div>
+
+      <div className="flex flex-wrap gap-3 pt-1 md:col-span-2">
+        <button type="submit" disabled={isPending} className="btn btn-primary">
+          {isPending
+            ? "Menyimpan…"
+            : editingItem
+              ? "Simpan Perubahan"
+              : "Simpan Barang"}
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            setShowCreateForm(false);
+            setEditingItem(null);
+          }}
+          className="btn btn-outline"
+        >
+          Batal
+        </button>
+      </div>
+    </form>
+  );
 
   return (
     <div className="grid gap-6">
@@ -257,15 +482,17 @@ export function ItemManagement({ items, categories }: ItemManagementProps) {
         </button>
       </div>
 
-      <section className="rounded-xl border border-slate-200 bg-white p-4">
-        <h2 className="font-semibold">Ekspor peminjaman</h2>
-        <p className="mt-1 text-sm">Pilih rentang tanggal pengambilan (WIB).</p>
+      <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
+        <h2 className="font-semibold text-slate-900">Ekspor peminjaman</h2>
+        <p className="mt-1 text-sm text-slate-600">
+          Pilih rentang tanggal pengambilan (WIB).
+        </p>
         <form
           action="/api/laporan/peminjaman"
           method="get"
           className="mt-3 flex flex-wrap items-end gap-3"
         >
-          <label className="grid gap-1 text-sm">
+          <label className="grid gap-1 text-sm font-medium text-slate-800">
             Tanggal awal
             <input
               type="date"
@@ -273,17 +500,17 @@ export function ItemManagement({ items, categories }: ItemManagementProps) {
               name="from"
               value={exportFrom}
               onChange={(event) => setExportFrom(event.target.value)}
-              className="rounded-md border px-3 py-2"
+              className="rounded-md border border-slate-300 px-3 py-2 text-sm font-normal"
             />
           </label>
-          <label className="grid gap-1 text-sm">
+          <label className="grid gap-1 text-sm font-medium text-slate-800">
             Tanggal akhir
             <input
               type="date"
               required
               name="to"
               min={exportFrom}
-              className="rounded-md border px-3 py-2"
+              className="rounded-md border border-slate-300 px-3 py-2 text-sm font-normal"
             />
           </label>
           <button className="btn btn-primary">Unduh CSV</button>
@@ -303,288 +530,33 @@ export function ItemManagement({ items, categories }: ItemManagementProps) {
         </div>
       ) : null}
 
-      {formOpen ? (
+      {showCreateForm ? (
         <section
           aria-labelledby="item-form-title"
-          className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs"
+          className="inline-edit-enter rounded-xl border border-primary-200 bg-white p-5 shadow-sm sm:p-6"
         >
-          <h2
-            id="item-form-title"
-            className="text-lg font-semibold text-slate-900"
-          >
-            {editingItem
-              ? `Ubah Barang: ${editingItem.name}`
-              : "Tambah Barang Baru"}
-          </h2>
-          <form
-            onSubmit={form.handleSubmit(submitItem)}
-            className="mt-4 grid gap-4 md:grid-cols-2"
-            noValidate
-          >
+          <div className="mb-4 flex items-start justify-between gap-3">
             <div>
-              <label
-                htmlFor="item-name"
-                className="block text-sm font-medium text-slate-900"
+              <h2
+                id="item-form-title"
+                className="text-lg font-semibold text-slate-900"
               >
-                Nama barang
-              </label>
-              <input
-                id="item-name"
-                type="text"
-                {...form.register("name")}
-                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
-              />
-              {form.formState.errors.name ? (
-                <p className="mt-1 text-xs text-red-700">
-                  {form.formState.errors.name.message}
-                </p>
-              ) : null}
+                Tambah Barang Baru
+              </h2>
+              <p className="mt-0.5 text-sm text-slate-600">
+                Isi detail barang agar tampil pada katalog peminjaman.
+              </p>
             </div>
-
-            <div>
-              <label
-                htmlFor="item-category"
-                className="block text-sm font-medium text-slate-900"
-              >
-                Kategori
-              </label>
-              <select
-                id="item-category"
-                {...form.register("categoryId")}
-                className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm"
-              >
-                {categories.map((cat) => (
-                  <option key={cat.id} value={cat.id}>
-                    {cat.name}
-                  </option>
-                ))}
-              </select>
-              {form.formState.errors.categoryId ? (
-                <p className="mt-1 text-xs text-red-700">
-                  {form.formState.errors.categoryId.message}
-                </p>
-              ) : null}
-            </div>
-
-            <div>
-              <label
-                htmlFor="item-location"
-                className="block text-sm font-medium text-slate-900"
-              >
-                Lokasi penyimpanan
-              </label>
-              <input
-                id="item-location"
-                type="text"
-                {...form.register("location")}
-                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
-              />
-              {form.formState.errors.location ? (
-                <p className="mt-1 text-xs text-red-700">
-                  {form.formState.errors.location.message}
-                </p>
-              ) : null}
-            </div>
-
-            <div>
-              <label
-                htmlFor="item-status"
-                className="block text-sm font-medium text-slate-900"
-              >
-                Status
-              </label>
-              <select
-                id="item-status"
-                {...form.register("status")}
-                className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm"
-              >
-                <option value="ACTIVE">Aktif</option>
-                <option value="INACTIVE">Nonaktif</option>
-              </select>
-            </div>
-
-            <div>
-              <label
-                htmlFor="item-total-stock"
-                className="block text-sm font-medium text-slate-900"
-              >
-                Total stok
-              </label>
-              <input
-                id="item-total-stock"
-                type="number"
-                min={0}
-                {...form.register("totalStock")}
-                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
-              />
-              {form.formState.errors.totalStock ? (
-                <p className="mt-1 text-xs text-red-700">
-                  {form.formState.errors.totalStock.message}
-                </p>
-              ) : null}
-            </div>
-
-            <div>
-              <label
-                htmlFor="item-unavailable-stock"
-                className="block text-sm font-medium text-slate-900"
-              >
-                Stok rusak / perbaikan
-              </label>
-              <input
-                id="item-unavailable-stock"
-                readOnly={Boolean(editingItem)}
-                type="number"
-                min={0}
-                {...form.register("unavailableStock")}
-                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
-              />
-              {form.formState.errors.unavailableStock ? (
-                <p className="mt-1 text-xs text-red-700">
-                  {form.formState.errors.unavailableStock.message}
-                </p>
-              ) : null}
-            </div>
-
-            <div className="md:col-span-2">
-              <label
-                htmlFor="item-description"
-                className="block text-sm font-medium text-slate-900"
-              >
-                Deskripsi barang
-              </label>
-              <textarea
-                id="item-description"
-                rows={3}
-                {...form.register("description")}
-                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
-              />
-              {form.formState.errors.description ? (
-                <p className="mt-1 text-xs text-red-700">
-                  {form.formState.errors.description.message}
-                </p>
-              ) : null}
-            </div>
-
-            <div className="md:col-span-2">
-              <FileUploadField
-                id="item-photo-upload"
-                label="Foto barang (opsional)"
-                scope="item-photo"
-                accept="image/jpeg,image/png,image/webp"
-                helperText="Format JPEG, PNG, atau WebP, ukuran maksimal 5 MB."
-                value={photoUrl ?? ""}
-                onChange={(url) =>
-                  form.setValue("photoUrl", url, { shouldDirty: true })
-                }
-              />
-            </div>
-
-            <div className="flex flex-wrap gap-3 md:col-span-2">
-              <button
-                type="submit"
-                disabled={isPending}
-                className="btn btn-primary"
-              >
-                {isPending
-                  ? "Menyimpan…"
-                  : editingItem
-                    ? "Simpan Perubahan"
-                    : "Simpan Barang"}
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setShowCreateForm(false);
-                  setEditingItem(null);
-                }}
-                className="btn btn-outline"
-              >
-                Batal
-              </button>
-            </div>
-          </form>
-        </section>
-      ) : null}
-
-      {adjustingItem ? (
-        <section
-          aria-labelledby="stock-adjust-title"
-          className="rounded-xl border border-amber-300 bg-amber-50/50 p-6"
-        >
-          <h2
-            id="stock-adjust-title"
-            className="text-lg font-semibold text-slate-900"
-          >
-            Sesuaikan Stok Tidak Tersedia: {adjustingItem.name}
-          </h2>
-          <p className="mt-1 text-sm text-slate-700">
-            Total stok saat ini: {adjustingItem.totalStock} unit. Perubahan akan
-            dicatat pada log audit.
-          </p>
-          <form
-            onSubmit={adjustForm.handleSubmit(submitStockAdjustment)}
-            className="mt-4 grid gap-4 md:grid-cols-[12rem_1fr]"
-            noValidate
-          >
-            <div>
-              <label
-                htmlFor="adjust-unavailable"
-                className="block text-sm font-medium text-slate-900"
-              >
-                Jumlah tidak tersedia
-              </label>
-              <input
-                id="adjust-unavailable"
-                type="number"
-                min={0}
-                max={adjustingItem.totalStock}
-                {...adjustForm.register("unavailableStock")}
-                className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm"
-              />
-              {adjustForm.formState.errors.unavailableStock ? (
-                <p className="mt-1 text-xs text-red-700">
-                  {adjustForm.formState.errors.unavailableStock.message}
-                </p>
-              ) : null}
-            </div>
-            <div>
-              <label
-                htmlFor="adjust-reason"
-                className="block text-sm font-medium text-slate-900"
-              >
-                Alasan penyesuaian
-              </label>
-              <input
-                id="adjust-reason"
-                type="text"
-                placeholder="Contoh: 1 unit lampu proyektor mati dalam perbaikan"
-                {...adjustForm.register("reason")}
-                className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm"
-              />
-              {adjustForm.formState.errors.reason ? (
-                <p className="mt-1 text-xs text-red-700">
-                  {adjustForm.formState.errors.reason.message}
-                </p>
-              ) : null}
-            </div>
-            <div className="flex flex-wrap gap-3 md:col-span-2">
-              <button
-                type="submit"
-                disabled={isPending}
-                className="btn btn-warning"
-              >
-                {isPending ? "Menyimpan…" : "Simpan Penyesuaian"}
-              </button>
-              <button
-                type="button"
-                onClick={() => setAdjustingItem(null)}
-                className="btn btn-outline"
-              >
-                Batal
-              </button>
-            </div>
-          </form>
+            <button
+              type="button"
+              onClick={() => setShowCreateForm(false)}
+              aria-label="Tutup formulir"
+              className="flex size-9 shrink-0 items-center justify-center rounded-md text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900"
+            >
+              <X aria-hidden="true" className="size-4" />
+            </button>
+          </div>
+          {itemFormFields}
         </section>
       ) : null}
 
@@ -603,15 +575,27 @@ export function ItemManagement({ items, categories }: ItemManagementProps) {
         </div>
       ) : (
         <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-xs">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase text-slate-700">
+          <table className="w-full min-w-[46rem] text-left text-sm">
+            <thead className="border-b border-slate-200 bg-slate-50/90 text-xs font-semibold tracking-wide text-slate-600 uppercase">
               <tr>
-                <th className="px-4 py-3">Barang</th>
-                <th className="px-4 py-3">Kategori</th>
-                <th className="px-4 py-3">Lokasi</th>
-                <th className="px-4 py-3">Stok Efektif</th>
-                <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3 text-right">Aksi</th>
+                <th scope="col" className="px-4 py-3.5">
+                  Barang
+                </th>
+                <th scope="col" className="px-4 py-3.5 whitespace-nowrap">
+                  Kategori & Lokasi
+                </th>
+                <th scope="col" className="px-4 py-3.5 whitespace-nowrap">
+                  Stok Efektif
+                </th>
+                <th scope="col" className="px-4 py-3.5 whitespace-nowrap">
+                  Status
+                </th>
+                <th
+                  scope="col"
+                  className="px-4 py-3.5 text-right whitespace-nowrap"
+                >
+                  Aksi
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -620,110 +604,247 @@ export function ItemManagement({ items, categories }: ItemManagementProps) {
                   0,
                   item.totalStock - item.unavailableStock,
                 );
+                const isEditing = editingItem?.id === item.id;
+                const isAdjusting = adjustingItem?.id === item.id;
+                const rowTone = isAdjusting ? "warning" : "primary";
+
                 return (
-                  <tr key={item.id} className="hover:bg-slate-50/70">
-                    <td className="px-4 py-3">
-                      <div className="flex items-center gap-3">
-                        {item.photoUrl ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img
-                            src={item.photoUrl}
-                            alt={`Foto ${item.name}`}
-                            className="size-10 rounded-md border border-slate-200 object-cover"
-                          />
-                        ) : (
-                          <div className="flex size-10 items-center justify-center rounded-md bg-slate-100 text-slate-500">
-                            <Boxes aria-hidden="true" className="size-5" />
-                          </div>
-                        )}
-                        <div>
-                          <p className="font-semibold text-slate-900">
-                            {item.name}
-                          </p>
-                          <Link
-                            href={`/barang/${item.id}/riwayat`}
-                            aria-label={`Riwayat peminjaman ${item.name}`}
-                            className="text-sm text-primary-900 underline"
-                          >
-                            Riwayat peminjaman
-                          </Link>
-                          {item.description ? (
-                            <p className="max-w-xs truncate text-xs text-slate-600">
-                              {item.description}
+                  <Fragment key={item.id}>
+                    <tr
+                      className={`align-middle transition-colors ${editingRowClass(
+                        isEditing || isAdjusting,
+                        rowTone,
+                      )}`}
+                    >
+                      <td className="px-4 py-3.5">
+                        <div className="flex items-start gap-3">
+                          {item.photoUrl ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img
+                              src={item.photoUrl}
+                              alt={`Foto ${item.name}`}
+                              className="size-10 shrink-0 rounded-lg border border-slate-200 object-cover"
+                            />
+                          ) : (
+                            <div className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-400">
+                              <Boxes aria-hidden="true" className="size-5" />
+                            </div>
+                          )}
+                          <div className="min-w-0">
+                            <p className="font-semibold text-slate-900">
+                              {item.name}
                             </p>
-                          ) : null}
+                            {item.description ? (
+                              <p className="mt-0.5 max-w-xs truncate text-xs text-slate-500">
+                                {item.description}
+                              </p>
+                            ) : null}
+                            <Link
+                              href={`/barang/${item.id}/riwayat`}
+                              aria-label={`Riwayat peminjaman ${item.name}`}
+                              className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-primary-800 hover:text-primary-900 hover:underline"
+                            >
+                              <History
+                                aria-hidden="true"
+                                className="size-3.5"
+                              />
+                              <span>Riwayat peminjaman</span>
+                            </Link>
+                          </div>
                         </div>
-                      </div>
-                    </td>
-                    <td className="px-4 py-3 text-slate-700">
-                      {item.category.name}
-                    </td>
-                    <td className="px-4 py-3 text-slate-700">
-                      {item.location ?? "-"}
-                    </td>
-                    <td className="px-4 py-3">
-                      <span className="font-semibold text-slate-900">
-                        {effectiveStock}
-                      </span>{" "}
-                      <span className="text-xs text-slate-600">
-                        / {item.totalStock} total ({item.unavailableStock}{" "}
-                        rusak)
-                      </span>
-                    </td>
-                    <td className="px-4 py-3">
-                      <span
-                        className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                          item.status === "ACTIVE"
-                            ? "bg-primary-100 text-primary-900"
-                            : "bg-slate-200 text-slate-800"
-                        }`}
+                      </td>
+                      <td className="px-4 py-3.5">
+                        <p className="font-medium text-slate-800">
+                          {item.category.name}
+                        </p>
+                        <p className="mt-0.5 flex items-center gap-1 text-xs text-slate-500">
+                          <MapPin
+                            aria-hidden="true"
+                            className="size-3.5 shrink-0 text-slate-400"
+                          />
+                          <span>{item.location ?? "-"}</span>
+                        </p>
+                      </td>
+                      <td className="px-4 py-3.5 whitespace-nowrap tabular-nums">
+                        <span className="font-semibold text-slate-900">
+                          {effectiveStock}
+                        </span>{" "}
+                        <span className="text-xs text-slate-600">
+                          / {item.totalStock} total ({item.unavailableStock}{" "}
+                          rusak)
+                        </span>
+                      </td>
+                      <td className="px-4 py-3.5 whitespace-nowrap">
+                        <span
+                          className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                            item.status === "ACTIVE"
+                              ? "bg-primary-100 text-primary-900"
+                              : "bg-slate-200 text-slate-700"
+                          }`}
+                        >
+                          <span
+                            aria-hidden="true"
+                            className={`size-1.5 rounded-full ${
+                              item.status === "ACTIVE"
+                                ? "bg-primary-700"
+                                : "bg-slate-500"
+                            }`}
+                          />
+                          {item.status === "ACTIVE" ? "Aktif" : "Nonaktif"}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3.5 text-right whitespace-nowrap">
+                        <RowActions label={`Aksi untuk ${item.name}`}>
+                          <RowActionButton
+                            icon={Edit3}
+                            label="Ubah"
+                            tone="primary"
+                            active={isEditing}
+                            aria-expanded={isEditing}
+                            aria-controls={
+                              isEditing ? `edit-item-${item.id}` : undefined
+                            }
+                            onClick={() => openEdit(item)}
+                          />
+                          <RowActionButton
+                            icon={Wrench}
+                            label="Stok"
+                            tone="warning"
+                            active={isAdjusting}
+                            aria-expanded={isAdjusting}
+                            aria-controls={
+                              isAdjusting ? `adjust-item-${item.id}` : undefined
+                            }
+                            onClick={() => openAdjust(item)}
+                          />
+                          <RowActionDivider />
+                          <RowActionButton
+                            icon={Power}
+                            label={
+                              item.status === "ACTIVE"
+                                ? "Nonaktifkan"
+                                : "Aktifkan"
+                            }
+                            showLabel="never"
+                            title={
+                              item.status === "ACTIVE"
+                                ? "Nonaktifkan barang"
+                                : "Aktifkan barang"
+                            }
+                            disabled={isPending}
+                            onClick={() => handleToggleStatus(item)}
+                          />
+                          <RowActionButton
+                            icon={Trash2}
+                            label="Hapus"
+                            tone="danger"
+                            showLabel="never"
+                            title={
+                              item._count.loanItems > 0
+                                ? "Nonaktifkan (barang memiliki riwayat peminjaman)"
+                                : "Hapus barang"
+                            }
+                            disabled={isPending}
+                            onClick={() => handleDeleteOrDeactivate(item)}
+                          />
+                        </RowActions>
+                      </td>
+                    </tr>
+
+                    {isEditing ? (
+                      <InlineEditRow
+                        id={`edit-item-${item.id}`}
+                        colSpan={5}
+                        icon={Edit3}
+                        title={`Ubah Barang: ${item.name}`}
+                        description="Perubahan tersimpan langsung pada katalog dan dicatat pada log audit."
+                        onClose={() => setEditingItem(null)}
                       >
-                        {item.status === "ACTIVE" ? "Aktif" : "Nonaktif"}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3">
-                      <div className="flex flex-wrap justify-end gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => openEdit(item)}
-                          className="btn btn-outline btn-sm"
+                        {itemFormFields}
+                      </InlineEditRow>
+                    ) : null}
+
+                    {isAdjusting ? (
+                      <InlineEditRow
+                        id={`adjust-item-${item.id}`}
+                        colSpan={5}
+                        icon={Wrench}
+                        tone="warning"
+                        title={`Sesuaikan Stok Tidak Tersedia: ${item.name}`}
+                        description={`Total stok saat ini: ${item.totalStock} unit. Perubahan dicatat pada log audit.`}
+                        onClose={() => setAdjustingItem(null)}
+                      >
+                        <form
+                          onSubmit={adjustForm.handleSubmit(
+                            submitStockAdjustment,
+                          )}
+                          className="grid gap-4 md:grid-cols-[12rem_1fr]"
+                          noValidate
                         >
-                          <Edit3 aria-hidden="true" className="size-3.5" />
-                          <span>Ubah</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => openAdjust(item)}
-                          className="btn btn-warning btn-sm"
-                        >
-                          <Wrench aria-hidden="true" className="size-3.5" />
-                          <span>Stok</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleToggleStatus(item)}
-                          disabled={isPending}
-                          className="btn btn-outline btn-sm"
-                        >
-                          <Power aria-hidden="true" className="size-3.5" />
-                          <span>
-                            {item.status === "ACTIVE"
-                              ? "Nonaktifkan"
-                              : "Aktifkan"}
-                          </span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteOrDeactivate(item)}
-                          disabled={isPending}
-                          className="btn btn-danger btn-sm"
-                        >
-                          <Trash2 aria-hidden="true" className="size-3.5" />
-                          <span>Hapus</span>
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
+                          <div>
+                            <label
+                              htmlFor="adjust-unavailable"
+                              className="block text-sm font-medium text-slate-900"
+                            >
+                              Jumlah tidak tersedia
+                            </label>
+                            <input
+                              id="adjust-unavailable"
+                              type="number"
+                              min={0}
+                              max={item.totalStock}
+                              {...adjustForm.register("unavailableStock")}
+                              className={fieldClassName}
+                            />
+                            {adjustForm.formState.errors.unavailableStock ? (
+                              <p className="mt-1 text-xs text-red-700">
+                                {
+                                  adjustForm.formState.errors.unavailableStock
+                                    .message
+                                }
+                              </p>
+                            ) : null}
+                          </div>
+                          <div>
+                            <label
+                              htmlFor="adjust-reason"
+                              className="block text-sm font-medium text-slate-900"
+                            >
+                              Alasan penyesuaian
+                            </label>
+                            <input
+                              id="adjust-reason"
+                              type="text"
+                              placeholder="Contoh: 1 unit lampu proyektor mati dalam perbaikan"
+                              {...adjustForm.register("reason")}
+                              className={fieldClassName}
+                            />
+                            {adjustForm.formState.errors.reason ? (
+                              <p className="mt-1 text-xs text-red-700">
+                                {adjustForm.formState.errors.reason.message}
+                              </p>
+                            ) : null}
+                          </div>
+                          <div className="flex flex-wrap gap-3 md:col-span-2">
+                            <button
+                              type="submit"
+                              disabled={isPending}
+                              className="btn btn-warning"
+                            >
+                              {isPending ? "Menyimpan…" : "Simpan Penyesuaian"}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setAdjustingItem(null)}
+                              className="btn btn-outline"
+                            >
+                              Batal
+                            </button>
+                          </div>
+                        </form>
+                      </InlineEditRow>
+                    ) : null}
+                  </Fragment>
                 );
               })}
             </tbody>

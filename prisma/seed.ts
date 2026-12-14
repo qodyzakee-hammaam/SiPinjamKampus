@@ -48,7 +48,6 @@ async function seed() {
     const users = [
       ["admin", "ADMIN"],
       ["petugas", "OFFICER"],
-      ["penyetuju", "APPROVER"],
       ["peminjam1", "BORROWER"],
       ["peminjam2", "BORROWER"],
       ["peminjam3", "BORROWER"],

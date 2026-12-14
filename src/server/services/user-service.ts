@@ -1,6 +1,7 @@
 import { hash } from "bcryptjs";
 import { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
+import { bumpSyncVersion } from "@/lib/realtime-sync";
 import {
   allowedEmailDomains,
   isAllowedEmailDomain,
@@ -52,7 +53,7 @@ export async function createUser(actorId: string | null, rawInput: unknown) {
   const passwordHash = await hash(parsed.data.password, 12);
 
   try {
-    return await db.$transaction(
+    const result = await db.$transaction(
       async (tx) => {
         const created = await tx.user.create({
           data: {
@@ -87,6 +88,8 @@ export async function createUser(actorId: string | null, rawInput: unknown) {
         timeout: 15_000,
       },
     );
+    await bumpSyncVersion("admin");
+    return result;
   } catch (error) {
     if (
       error instanceof Prisma.PrismaClientKnownRequestError &&
@@ -128,7 +131,7 @@ export async function updateUser(
     : undefined;
 
   try {
-    return await db.$transaction(
+    const result = await db.$transaction(
       async (tx) => {
         const existing = await tx.user.findUnique({ where: { id } });
         if (!existing) {
@@ -206,6 +209,8 @@ export async function updateUser(
       },
       { isolationLevel: "Serializable" },
     );
+    await bumpSyncVersion("admin");
+    return result;
   } catch (error) {
     if (
       error instanceof Prisma.PrismaClientKnownRequestError &&
@@ -227,7 +232,7 @@ export async function toggleUserActive(
 ) {
   if (typeof isActive !== "boolean")
     throw new ServiceError("INVALID_STATUS", "Status pengguna tidak valid.");
-  return db.$transaction(
+  const result = await db.$transaction(
     async (tx) => {
       const existing = await tx.user.findUnique({ where: { id } });
       if (!existing) {
@@ -277,4 +282,6 @@ export async function toggleUserActive(
     },
     { isolationLevel: "Serializable" },
   );
+  await bumpSyncVersion("admin");
+  return result;
 }

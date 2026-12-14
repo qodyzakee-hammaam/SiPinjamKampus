@@ -1,6 +1,7 @@
 import type { Role } from "@/generated/prisma/enums";
 
-export const MAX_UPLOAD_SIZE_BYTES = 5 * 1024 * 1024; // 5 MB
+// Kept under Vercel's 4.5 MB serverless request body limit for direct Neon DB uploads.
+export const MAX_UPLOAD_SIZE_BYTES = 4 * 1024 * 1024; // 4 MB
 
 export type UploadScope = "item-photo" | "loan-document" | "handover-photo";
 
@@ -30,7 +31,7 @@ export const UPLOAD_POLICIES: Record<UploadScope, UploadPolicy> = {
     folder: "items",
   },
   "loan-document": {
-    allowedRoles: ["BORROWER", "APPROVER", "OFFICER", "ADMIN"],
+    allowedRoles: ["BORROWER", "OFFICER", "ADMIN"],
     allowedMimeTypes: ["application/pdf"],
     maxSizeBytes: MAX_UPLOAD_SIZE_BYTES,
     folder: "documents",
@@ -45,15 +46,17 @@ export function isUploadScope(value: unknown): value is UploadScope {
   );
 }
 
-export function getStorageDriver(): "local" | "vercel-blob" {
-  const driver = process.env.STORAGE_DRIVER ?? "local";
-  if (driver === "vercel-blob") return "vercel-blob";
-  if (process.env.VERCEL === "1") {
-    throw new Error(
-      "STORAGE_DRIVER=local tidak diizinkan pada lingkungan serverless Vercel.",
-    );
-  }
-  return "local";
+export function hasNeonObjectStorageConfig(): boolean {
+  return Boolean(
+    process.env.AWS_ENDPOINT_URL_S3 &&
+    process.env.AWS_ACCESS_KEY_ID &&
+    process.env.AWS_SECRET_ACCESS_KEY,
+  );
+}
+
+/** Uploads use the Neon Object Storage bucket when configured, with Neon DB fallback for offline tests. */
+export function getStorageDriver(): "neon-object-storage" | "neon-db" {
+  return hasNeonObjectStorageConfig() ? "neon-object-storage" : "neon-db";
 }
 
 export function sanitizeFilename(name: string): string {

@@ -18,6 +18,7 @@ import {
   X,
 } from "lucide-react";
 import type { Role } from "@/generated/prisma/enums";
+import { RealtimeSync } from "@/components/realtime-sync";
 import {
   getAllowedSections,
   getSectionGroups,
@@ -57,6 +58,7 @@ export function AppShell({ user, logoutAction, children }: AppShellProps) {
 
   return (
     <div className="min-h-screen bg-white text-slate-900">
+      <RealtimeSync />
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-primary-800 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"

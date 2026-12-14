@@ -3,11 +3,10 @@ import type { Role } from "@/generated/prisma/enums";
 export const roleNames: Record<Role, string> = {
   BORROWER: "Peminjam",
   OFFICER: "Petugas",
-  APPROVER: "Penyetuju",
   ADMIN: "Admin",
 };
 
-export type SectionGroup = "Peminjam" | "Petugas" | "Penyetuju" | "Admin";
+export type SectionGroup = "Peminjam" | "Petugas" | "Admin";
 
 export interface AppSection {
   path: string;
@@ -16,7 +15,7 @@ export interface AppSection {
   roles: readonly Role[];
 }
 
-const everyone: readonly Role[] = ["BORROWER", "OFFICER", "APPROVER", "ADMIN"];
+const everyone: readonly Role[] = ["BORROWER", "OFFICER", "ADMIN"];
 
 export const sections: readonly AppSection[] = [
   {
@@ -41,13 +40,13 @@ export const sections: readonly AppSection[] = [
     path: "dashboard",
     title: "Ringkasan Peminjaman",
     group: "Petugas",
-    roles: ["OFFICER", "APPROVER", "ADMIN"],
+    roles: ["OFFICER", "ADMIN"],
   },
   {
     path: "persetujuan",
     title: "Persetujuan",
-    group: "Penyetuju",
-    roles: ["APPROVER", "ADMIN"],
+    group: "Petugas",
+    roles: ["OFFICER", "ADMIN"],
   },
   {
     path: "petugas",
@@ -69,27 +68,20 @@ export const sections: readonly AppSection[] = [
   },
 ];
 
-const groupOrder: SectionGroup[] = [
-  "Peminjam",
-  "Petugas",
-  "Penyetuju",
-  "Admin",
-];
+const groupOrder: SectionGroup[] = ["Peminjam", "Petugas", "Admin"];
 
 export interface SectionGroupMenu {
   title: string;
   sections: AppSection[];
 }
 
-/** Approvers see the operational summary with their approval queue. */
 export function getSectionGroups(role: Role): SectionGroupMenu[] {
   const grouped = new Map<string, AppSection[]>();
   for (const section of getAllowedSections(role)) {
-    const title =
-      role === "APPROVER" && section.group === "Petugas"
-        ? "Penyetuju"
-        : section.group;
-    grouped.set(title, [...(grouped.get(title) ?? []), section]);
+    grouped.set(section.group, [
+      ...(grouped.get(section.group) ?? []),
+      section,
+    ]);
   }
   return groupOrder
     .map((title) => ({ title, sections: grouped.get(title) ?? [] }))

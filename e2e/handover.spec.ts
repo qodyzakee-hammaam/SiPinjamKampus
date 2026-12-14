@@ -31,7 +31,7 @@ test("borrower and officer can view receipts for a damaged return", async ({
   const reviewer = await browser.newPage({ baseURL });
   const officer = await browser.newPage({ baseURL });
   try {
-    await login(reviewer, "penyetuju");
+    await login(reviewer, "petugas");
     await reviewer.goto("/persetujuan");
     await reviewer
       .getByRole("article")

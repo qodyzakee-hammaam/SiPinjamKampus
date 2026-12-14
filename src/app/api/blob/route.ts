@@ -1,13 +1,36 @@
-import { handleUpload, type HandleUploadBody } from "@vercel/blob/client";
 import { NextResponse } from "next/server";
-import { AuthorizationError } from "@/lib/auth/rbac";
+import { AuthorizationError, isRoleAllowed, roleNames } from "@/lib/auth/rbac";
 import { requireApiRole } from "@/lib/auth/session";
 import { isRateLimited, RateLimitUnavailableError } from "@/lib/rate-limit";
-import { getStorageDriver, UPLOAD_POLICIES } from "@/lib/storage/config";
+import {
+  getStorageDriver,
+  isUploadScope,
+  UPLOAD_POLICIES,
+  verifyFileSignature,
+} from "@/lib/storage/config";
+import { saveStoredFile } from "@/lib/storage/provider";
 
-export async function GET() {
+export async function GET(request: Request) {
   try {
     const user = await requireApiRole();
+    const scopeParam = new URL(request.url).searchParams.get("scope");
+    if (scopeParam !== null) {
+      if (!isUploadScope(scopeParam)) {
+        return NextResponse.json(
+          { error: "Cakupan unggahan tidak valid." },
+          { status: 400 },
+        );
+      }
+      const policy = UPLOAD_POLICIES[scopeParam];
+      if (!isRoleAllowed(user.role, policy.allowedRoles)) {
+        return NextResponse.json(
+          {
+            error: `Sesi aktif Anda saat ini berperan ${roleNames[user.role]} dan tidak berwenang mengunggah jenis berkas ini. Muat ulang halaman atau masuk kembali dengan akun yang sesuai.`,
+          },
+          { status: 403 },
+        );
+      }
+    }
     return NextResponse.json(
       { driver: getStorageDriver(), userId: user.id },
       { headers: { "Cache-Control": "private, no-store" } },
@@ -27,73 +50,82 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  let body: HandleUploadBody;
   try {
-    body = (await request.json()) as HandleUploadBody;
-  } catch {
-    return NextResponse.json(
-      { error: "Payload tidak valid." },
-      { status: 400 },
-    );
-  }
-
-  try {
-    if (getStorageDriver() !== "vercel-blob") {
-      return NextResponse.json(
-        {
-          error:
-            "Endpoint Vercel Blob tidak aktif pada mode penyimpanan lokal.",
-        },
-        { status: 400 },
-      );
-    }
-
-    const policy = UPLOAD_POLICIES["item-photo"];
-    const user =
-      body.type === "blob.generate-client-token"
-        ? await requireApiRole(...policy.allowedRoles)
-        : null;
-
-    if (user && (await isRateLimited("blob-upload", user.id, 20))) {
+    const user = await requireApiRole();
+    if (await isRateLimited("blob-upload", user.id, 20)) {
       return NextResponse.json(
         { error: "Terlalu banyak unggahan. Coba lagi dalam satu menit." },
         { status: 429 },
       );
     }
 
-    const jsonResponse = await handleUpload({
-      body,
-      request,
-      onBeforeGenerateToken: async (pathname, clientPayload) => {
-        if (!user) {
-          throw new AuthorizationError(401, "Sesi tidak valid.");
-        }
-        let scopeValue: unknown;
-        try {
-          scopeValue = clientPayload
-            ? (JSON.parse(clientPayload) as { scope?: unknown }).scope
-            : undefined;
-        } catch {
-          scopeValue = undefined;
-        }
-        if (scopeValue !== "item-photo") {
-          throw new Error("Cakupan unggahan tidak valid.");
-        }
-        if (!/^items\/[a-z0-9._-]+$/.test(pathname))
-          throw new Error("Lokasi foto tidak valid.");
-        return {
-          allowedContentTypes: [...policy.allowedMimeTypes],
-          maximumSizeInBytes: policy.maxSizeBytes,
-          addRandomSuffix: true,
-          tokenPayload: JSON.stringify({ userId: user.id, scope: scopeValue }),
-        };
-      },
-      onUploadCompleted: async () => {
-        // URL persistence is handled atomically inside entity service mutations.
-      },
-    });
+    let formData: FormData;
+    try {
+      formData = await request.formData();
+    } catch {
+      return NextResponse.json(
+        { error: "Payload unggahan harus berupa multipart/form-data." },
+        { status: 400 },
+      );
+    }
 
-    return NextResponse.json(jsonResponse);
+    const scope = formData.get("scope");
+    const file = formData.get("file");
+
+    if (!isUploadScope(scope)) {
+      return NextResponse.json(
+        { error: "Cakupan unggahan tidak valid." },
+        { status: 400 },
+      );
+    }
+
+    const policy = UPLOAD_POLICIES[scope];
+    if (!isRoleAllowed(user.role, policy.allowedRoles)) {
+      return NextResponse.json(
+        {
+          error: `Sesi aktif Anda saat ini berperan ${roleNames[user.role]} dan tidak berwenang mengunggah jenis berkas ini. Muat ulang halaman atau masuk kembali dengan akun yang sesuai.`,
+        },
+        { status: 403 },
+      );
+    }
+
+    if (!(file instanceof File)) {
+      return NextResponse.json(
+        { error: "Berkas wajib disertakan." },
+        { status: 400 },
+      );
+    }
+
+    if (!policy.allowedMimeTypes.includes(file.type)) {
+      return NextResponse.json(
+        { error: "Tipe berkas tidak didukung." },
+        { status: 400 },
+      );
+    }
+
+    if (file.size <= 0 || file.size > policy.maxSizeBytes) {
+      return NextResponse.json(
+        { error: "Ukuran berkas harus antara 1 byte hingga 4 MB." },
+        { status: 400 },
+      );
+    }
+
+    const buffer = Buffer.from(await file.arrayBuffer());
+    if (!verifyFileSignature(buffer, file.type)) {
+      return NextResponse.json(
+        { error: "Isi berkas tidak sesuai dengan format yang diizinkan." },
+        { status: 400 },
+      );
+    }
+
+    const stored = await saveStoredFile(
+      scope,
+      file.name,
+      file.type,
+      buffer,
+      user.id,
+    );
+    return NextResponse.json(stored, { status: 201 });
   } catch (error) {
     if (error instanceof AuthorizationError) {
       return NextResponse.json(
@@ -105,8 +137,8 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: error.message }, { status: 503 });
     }
     return NextResponse.json(
-      { error: "Gagal memproses unggahan." },
-      { status: 400 },
+      { error: "Gagal menyimpan berkas unggahan." },
+      { status: 500 },
     );
   }
 }

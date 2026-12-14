@@ -2,7 +2,7 @@
 
 Semua rute berada di bawah `APP_URL` dan berbagi sesi Auth.js (cookie `authjs.session-token`).
 Mutasi utama memakai **Server Actions**, bukan REST; route handler hanya untuk hal yang
-tidak bisa dilakukan server action (unggah langsung ke Blob, cron, unduhan berkas, health).
+tidak bisa dilakukan server action (unggah berkas ke Neon Object Storage, cron, unduhan berkas, sinkronisasi *realtime*, health).
 
 ## Bentuk galat
 
@@ -21,17 +21,14 @@ Kode status: `400` validasi, `401` sesi tidak ada, `403` peran tidak berwenang,
 |---|---|---|---|
 | `/api/auth/[...nextauth]` | GET, POST | publik | Handler Auth.js (login, logout, sesi) |
 | `/api/health` | GET | publik | `{status:"ok"}` 200 bila `SELECT 1` berhasil dalam 3 detik, `{status:"unavailable"}` 503 tanpa detail koneksi. `Cache-Control: no-store` |
+| `/api/sync` | GET | semua peran | Token versi sinkronisasi *realtime* (`?channels=inventory,loans,admin`) dari Upstash Redis (fallback DB) agar halaman otomatis segar tanpa reload manual |
 | `/api/cron/daily` | GET | `Authorization: Bearer $CRON_SECRET` | Pengingat, penandaan OVERDUE, no-show, retry email. Idempoten; `maxDuration` 60 detik |
-| `/api/blob` | GET | semua peran | Driver penyimpanan aktif (`local`/`vercel-blob`) |
-| `/api/blob` | POST | petugas/admin | `handleUpload` Vercel Blob untuk foto inventaris. Token dibatasi tipe `image/jpeg|png|webp` dan path `items/<slug>` |
-| `/api/blob/document` | POST | semua peran | Token unggah PDF pendukung (maks. 5 MB) ke store Blob privat |
-| `/api/blob/handover-photo` | POST | petugas/admin | Token unggah foto serah terima (maks. 5 foto, 5 MB/foto) |
-| `/api/blob/local` | POST | semua peran | Unggah lokal saat `STORAGE_DRIVER=local` (dev) |
-| `/api/uploads/[...key]` | GET | sesuai pemilik/peran | Unduh dokumen pinjaman dan foto serah terima. Referensi ditandatangani `AUTH_SECRET`; pemilik dan petugas/penyetuju/admin yang berhak dapat mengakses |
+| `/api/blob` | GET | semua peran | Driver penyimpanan aktif (`neon-object-storage`/`neon-db`) dan pemeriksaan izin `?scope=` |
+| `/api/blob` | POST | sesuai cakupan | Unggah berkas (`multipart/form-data`, maks. 4 MB) langsung ke bucket Neon Object Storage `uploads` (foto barang & serah terima: petugas/admin; PDF pendukung: semua peran) |
+| `/api/uploads/[...key]` | GET | sesuai pemilik/peran | Unduh foto inventaris, dokumen pinjaman, dan foto serah terima dari bucket Neon Object Storage. Referensi privat ditandatangani `AUTH_SECRET` |
 | `/api/laporan/peminjaman` | GET | petugas/admin | CSV peminjaman. Query: `from`, `to` (`yyyy-MM-dd`, WIB). `Cache-Control: private, no-store` |
 
-Ketiga penerbit token unggah Blob memakai kuota bersama 20 token per pengguna per
-menit. Verifikasi PDF dan foto privat memiliki kuota terpisah 20 per menit.
+Endpoint unggah `/api/blob` memakai kuota 20 unggahan per pengguna per menit.
 
 ### Contoh
 
@@ -55,9 +52,9 @@ curl -sS -b cookies.txt -o peminjaman.csv \
 | `register` | `src/app/daftar/actions.ts` | publik | Pendaftaran mandiri (peran `BORROWER`), 5/menit per IP, lalu masuk otomatis |
 | `submitLoanAction` | `src/server/actions/booking.ts` | semua | Ajukan pinjaman; penguncian baris inventaris dalam transaksi menjaga stok |
 | `cancelLoanAction` | `src/server/actions/booking.ts` | pemilik | Batal sebelum `CHECKED_OUT` |
-| `decideLoanAction` | `src/server/actions/booking.ts` | penyetuju/admin | Setujui, tolak, minta revisi |
+| `decideLoanAction` | `src/server/actions/booking.ts` | petugas/admin | Setujui, tolak, minta revisi |
 | `handoverAction` | `src/server/actions/handover.ts` | petugas/admin | Serah terima dan pengembalian |
-| `create*Action`, `update*Action`, `delete*Action`, `toggle*Action`, `adjustUnavailableStockAction` | `src/server/actions/master-data.ts` | admin (kategori, pengguna), petugas/admin (barang, stok) | Master data + audit |
+| `create*Action`, `update*Action`, `delete*Action`, `toggle*Action`, `adjustUnavailableStockAction`, `pruneAuditLogsAction` | `src/server/actions/master-data.ts` | admin (kategori, pengguna, retensi log audit), petugas/admin (barang, stok) | Master data, audit & pembersihan log audit |
 
 Semua action memvalidasi input dengan Zod, memeriksa peran di server, lalu memanggil
 service di `src/server/services/`. Logika bisnis tidak boleh ditambahkan di action.

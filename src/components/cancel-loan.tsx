@@ -1,10 +1,16 @@
 "use client";
 import { useActionState } from "react";
+import { useRouter } from "next/navigation";
+import { notifyRealtimeMutation } from "@/lib/realtime-client";
 import { cancelLoanAction } from "@/server/actions/booking";
 export function CancelLoan({ id }: { id: string }) {
+  const router = useRouter();
   const [error, action, pending] = useActionState(async () => {
     const result = await cancelLoanAction(id);
-    return result.ok ? "" : result.error.message;
+    if (!result.ok) return result.error.message;
+    notifyRealtimeMutation(["loans", "admin"]);
+    router.refresh();
+    return "";
   }, "");
   return (
     <form action={action}>

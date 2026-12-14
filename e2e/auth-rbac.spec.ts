@@ -33,6 +33,23 @@ test.describe("Autentikasi dan RBAC per peran", () => {
     );
   });
 
+  test("menampilkan dan menyembunyikan sandi serta tombol kembali ke beranda", async ({
+    page,
+  }) => {
+    await page.goto("/login");
+    const password = page.getByLabel("Kata sandi");
+    await expect(password).toHaveAttribute("type", "password");
+
+    await page.getByRole("button", { name: "Tampilkan sandi" }).click();
+    await expect(password).toHaveAttribute("type", "text");
+
+    await page.getByRole("button", { name: "Sembunyikan sandi" }).click();
+    await expect(password).toHaveAttribute("type", "password");
+
+    await page.getByRole("link", { name: "Kembali ke beranda" }).click();
+    await expect(page).toHaveURL(/\/$/);
+  });
+
   const roleCases = [
     {
       email: "peminjam1@paramadina.ac.id",
@@ -54,19 +71,6 @@ test.describe("Autentikasi dan RBAC per peran", () => {
       ],
     },
     {
-      email: "penyetuju@paramadina.ac.id",
-      roleLabel: "Penyetuju",
-      allowedLinks: [
-        "Katalog",
-        "Ajukan Pinjaman",
-        "Peminjaman Saya",
-        "Ringkasan Peminjaman",
-        "Persetujuan",
-      ],
-      forbiddenLinks: ["Serah Terima", "Kelola Barang", "Administrasi"],
-      forbiddenRoutes: ["/petugas", "/barang", "/admin"],
-    },
-    {
       email: "petugas@paramadina.ac.id",
       roleLabel: "Petugas",
       allowedLinks: [
@@ -74,11 +78,12 @@ test.describe("Autentikasi dan RBAC per peran", () => {
         "Ajukan Pinjaman",
         "Peminjaman Saya",
         "Ringkasan Peminjaman",
+        "Persetujuan",
         "Serah Terima",
         "Kelola Barang",
       ],
-      forbiddenLinks: ["Persetujuan", "Administrasi"],
-      forbiddenRoutes: ["/persetujuan", "/admin"],
+      forbiddenLinks: ["Administrasi"],
+      forbiddenRoutes: ["/admin"],
     },
     {
       email: "admin@paramadina.ac.id",

@@ -3,6 +3,7 @@
 import { Suspense, useActionState } from "react";
 import { useSearchParams } from "next/navigation";
 import { login } from "@/app/login/actions";
+import { PasswordInput } from "@/components/password-input";
 
 function CallbackUrlField() {
   const searchParams = useSearchParams();
@@ -48,13 +49,13 @@ export function LoginForm() {
         >
           Kata sandi
         </label>
-        <input
+        <PasswordInput
           id="password"
           name="password"
-          type="password"
           autoComplete="current-password"
           required
-          className="mt-1.5 block w-full rounded-md border border-slate-300 bg-white px-3.5 py-2.5 text-slate-900 shadow-xs focus:border-primary-700 focus:outline-2 focus:outline-primary-700"
+          containerClassName="mt-1.5"
+          className="block w-full rounded-md border border-slate-300 bg-white px-3.5 py-2.5 text-slate-900 shadow-xs focus:border-primary-700 focus:outline-2 focus:outline-primary-700"
         />
       </div>
       {error ? (

@@ -24,4 +24,8 @@ test("borrower filters the catalog and opens the monthly stock calendar", async 
   await expect(page.getByLabel("29 Februari: 3 unit tersedia")).toBeVisible();
   await page.getByRole("link", { name: "Bulan berikutnya" }).click();
   await expect(page.getByRole("heading", { name: "Maret 2032" })).toBeVisible();
+  await page.getByLabel("Pilih bulan kalender").selectOption("08");
+  await expect(
+    page.getByRole("heading", { name: "Agustus 2032" }),
+  ).toBeVisible();
 });

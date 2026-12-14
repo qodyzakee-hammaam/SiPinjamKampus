@@ -10,7 +10,6 @@ datasource db {
 enum Role {
   BORROWER
   OFFICER
-  APPROVER
   ADMIN
 }
 
@@ -69,7 +68,7 @@ model Category {
   name             String  @unique
   maxDurationDays  Int     @default(3)
   maxQuantity      Int     @default(5)
-  requiresApproval Boolean @default(false)
+  requiresApproval Boolean @default(true)
   requiresDocument Boolean @default(false)
   items            Item[]
 }
@@ -190,4 +189,16 @@ model AuditLog {
   createdAt DateTime @default(now())
 
   @@index([entity, entityId])
+}
+
+model StoredFile {
+  key         String   @id
+  scope       String
+  contentType String
+  size        Int
+  data        Bytes
+  ownerId     String?
+  createdAt   DateTime @default(now())
+
+  @@index([scope, ownerId])
 }

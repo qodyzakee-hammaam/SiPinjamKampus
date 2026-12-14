@@ -1,3 +1,5 @@
+import { TablePageSkeleton } from "@/components/page-skeletons";
+
 export default function Loading() {
-  return <p role="status">Memuat administrasi…</p>;
+  return <TablePageSkeleton label="Memuat administrasi…" tabs={3} />;
 }

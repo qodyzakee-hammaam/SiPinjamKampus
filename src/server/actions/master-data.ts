@@ -3,12 +3,16 @@
 import { revalidatePath } from "next/cache";
 import type { ItemStatus } from "@/generated/prisma/enums";
 import { requireApiRole } from "@/lib/auth/session";
+import { pruneAuditLogs } from "@/server/services/audit-service";
 import {
   createCategory,
   deleteCategory,
   updateCategory,
 } from "@/server/services/category-service";
-import { type ActionResult, toServiceErrorShape } from "@/server/services/errors";
+import {
+  type ActionResult,
+  toServiceErrorShape,
+} from "@/server/services/errors";
 import {
   adjustUnavailableStock,
   createItem,
@@ -170,6 +174,19 @@ export async function toggleUserActiveAction(
     const updated = await toggleUserActive(actor.id, id, isActive);
     revalidatePath("/admin");
     return { ok: true, data: { isActive: updated.isActive } };
+  } catch (error) {
+    return { ok: false, error: toServiceErrorShape(error) };
+  }
+}
+
+export async function pruneAuditLogsAction(
+  input: unknown,
+): Promise<ActionResult<{ deletedCount: number }>> {
+  try {
+    const actor = await requireApiRole("ADMIN");
+    const result = await pruneAuditLogs(actor.id, input);
+    revalidatePath("/admin");
+    return { ok: true, data: result };
   } catch (error) {
     return { ok: false, error: toServiceErrorShape(error) };
   }

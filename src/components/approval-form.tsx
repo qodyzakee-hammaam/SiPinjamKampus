@@ -1,9 +1,12 @@
 "use client";
 import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { notifyRealtimeMutation } from "@/lib/realtime-client";
 import { decideLoanAction } from "@/server/actions/booking";
 import type { ApprovalDecision } from "@/generated/prisma/enums";
 
 export function ApprovalForm({ id, version }: { id: string; version: string }) {
+  const router = useRouter();
   const [reason, setReason] = useState("");
   const [error, setError] = useState("");
   const [pending, startTransition] = useTransition();
@@ -11,7 +14,12 @@ export function ApprovalForm({ id, version }: { id: string; version: string }) {
     startTransition(async () => {
       setError("");
       const result = await decideLoanAction({ id, version, reason, decision });
-      if (!result.ok) setError(result.error.message);
+      if (!result.ok) {
+        setError(result.error.message);
+        return;
+      }
+      notifyRealtimeMutation(["loans", "admin"]);
+      router.refresh();
     });
   }
   return (

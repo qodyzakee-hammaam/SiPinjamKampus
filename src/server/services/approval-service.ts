@@ -1,5 +1,7 @@
 import { z } from "zod";
+import { invalidateDashboardCache } from "@/lib/cache";
 import { db } from "@/lib/db";
+import { bumpSyncVersion } from "@/lib/realtime-sync";
 import { ApprovalDecision } from "@/generated/prisma/enums";
 import { canTransition } from "./loan-state";
 import { recordChange, deliverCommitted } from "./booking-service";
@@ -66,5 +68,9 @@ export async function decideLoan(actorId: string, input: unknown) {
       actorId,
     );
   });
+  await Promise.all([
+    invalidateDashboardCache(),
+    bumpSyncVersion("loans", "admin"),
+  ]);
   await deliverCommitted(notification.id);
 }

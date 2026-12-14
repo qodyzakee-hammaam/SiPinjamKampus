@@ -22,5 +22,5 @@ test("officers can reach handover from the four daily queues", async ({
   ).toHaveAttribute("href", "/petugas");
   await expect(
     page.getByRole("link", { name: "Buka antrean persetujuan" }),
-  ).toHaveCount(0);
+  ).toHaveAttribute("href", "/persetujuan");
 });

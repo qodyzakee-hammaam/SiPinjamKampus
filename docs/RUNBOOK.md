@@ -10,9 +10,8 @@
 | `APP_URL` | URL lokal | URL preview | domain publik Production |
 | `MAIL_DRIVER` | `smtp` (Mailpit) | pengiriman nonaktif | `resend` |
 | `RESEND_API_KEY` / `MAIL_FROM` | tidak perlu | tidak perlu | API key dan alamat pada domain Resend terverifikasi |
-| `STORAGE_DRIVER` | `local` | `vercel-blob` | `vercel-blob` |
-| `BLOB_READ_WRITE_TOKEN` | tidak perlu | store publik preview | store publik foto inventaris |
-| `LOAN_BLOB_READ_WRITE_TOKEN` | tidak perlu | store privat preview | store privat PDF pendukung dan foto serah terima |
+| `NEON_STORAGE_BUCKET` | `uploads` | `uploads` | `uploads` |
+| `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` / `AWS_ENDPOINT_URL_S3` / `AWS_REGION` | opsional (via `neon deploy`) | kredensial S3 branch preview | kredensial S3 Neon Object Storage branch production |
 | `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` | opsional | disarankan | wajib |
 
 Jika Upstash tidak tersedia di Production, masuk dan unggah menampilkan galat sementara;
@@ -68,7 +67,7 @@ FIRST_ADMIN_EMAIL="$FIRST_ADMIN_EMAIL" FIRST_ADMIN_PASSWORD="$FIRST_ADMIN_PASSWO
 unset FIRST_ADMIN_EMAIL FIRST_ADMIN_PASSWORD
 ```
 
-Gunakan halaman **Admin** untuk menyiapkan akun uji keempat peran dan data inventaris
+Gunakan halaman **Admin** untuk menyiapkan akun uji ketiga peran (Admin, Petugas, Peminjam) dan data inventaris
 uji. Jangan menjalankan seed contoh di Production.
 
 ## 3. Cron
@@ -88,12 +87,12 @@ endpoint yang sama dari scheduler eksternal dengan header yang sama.
 ## 4. Smoke test pasca-deploy
 
 1. `GET /api/health` → 200 `{"status":"ok"}`.
-2. Login dengan akun uji tiap peran (admin, petugas, penyetuju, peminjam) → menu sesuai peran.
+2. Login dengan akun uji tiap peran (`admin`, `petugas`, `peminjam`) → menu sesuai peran.
 3. Katalog tampil dengan stok benar. Ajukan pinjaman uji, cek email konfirmasi di
    kotak masuk penerima uji, lalu batalkan pinjaman. Catatan notifikasi saja tidak
    membuktikan email diterima.
-4. Unggah foto inventaris dan periksa gambar tampil. Unggah PDF uji ke store privat
-   dan periksa hanya pengguna berwenang yang dapat mengunduhnya.
+4. Unggah foto inventaris dan PDF pendukung ke bucket Neon Object Storage `uploads`, lalu
+   periksa gambar tampil serta dokumen privat hanya dapat diunduh pengguna berwenang.
 5. `GET /api/cron/daily` tanpa secret → 401; dengan secret → 200.
 6. Log fungsi Vercel tidak menampilkan galat.
 
@@ -115,7 +114,7 @@ menjalankan `migrate reset` di Production.
 |---|---|
 | `AUTH_SECRET` | Semua sesi logout. Tanda tangan tautan dokumen berubah; unggahan yang belum diajukan harus diunggah ulang (lihat `docs/DECISIONS.md`) |
 | `CRON_SECRET` | Redeploy agar nilai baru dipakai |
-| `BLOB_READ_WRITE_TOKEN` / `LOAN_BLOB_READ_WRITE_TOKEN` | Rotasi di store yang sama agar berkas lama tetap dapat dibaca |
+| `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` | Tarik ulang dari Neon (`neon env pull`) dan perbarui di Vercel agar bucket `uploads` tetap dapat diakses |
 | `UPSTASH_REDIS_REST_TOKEN` | Login dan unggah Production sementara gagal jika token aktif tidak tersedia |
 
 Redeploy selalu diperlukan setelah mengubah environment variable.
@@ -153,8 +152,9 @@ age -d -i "$BACKUP_IDENTITY_FILE" "$BACKUP_ARCHIVE" \
 ```
 
 Periksa migrasi, jumlah baris, dan akses baca sebelum mengarahkan aplikasi ke
-database hasil pemulihan. Data `AuditLog`, `Approval`, dan `Handover` bersifat
-*append-only*; jangan menyunting riwayat saat pemulihan selektif.
+database hasil pemulihan. Data `Approval` dan `Handover` bersifat *append-only* dan tidak
+dapat diubah; `AuditLog` hanya dapat dipangkas oleh Admin sesuai kebijakan retensi
+(`pruneAuditLogsAction`), jangan menyunting riwayat secara manual saat pemulihan selektif.
 
 ## 8. Indeks dan rencana kueri
 
@@ -179,6 +179,7 @@ Periksa kembali saat volume dan distribusi status data Production berubah.
 
 - Health check `/api/health` untuk uptime monitor eksternal.
 - Log fungsi Vercel untuk galat runtime; cron mengembalikan ringkasan pemrosesan.
-- Rate limit: login 10/menit per akun + 60/menit per IP (NAT kampus tidak mengunci semua
-  pengguna), 20 token unggah/menit dan 20 verifikasi privat/menit per pengguna
-  (Upstash sliding window).
+- Rate limit & cache (Upstash Redis): login 10/menit per akun + 60/menit per IP (NAT kampus
+  tidak mengunci semua pengguna), pendaftaran 5/menit per IP, unggah `/api/blob` 20/menit per
+  pengguna (Upstash sliding window), caching *read-through* (`src/lib/cache.ts`), serta
+  penghitung versi sinkronisasi *realtime* (`/api/sync`).
