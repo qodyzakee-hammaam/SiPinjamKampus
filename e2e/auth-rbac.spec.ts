@@ -24,7 +24,7 @@ test.describe("Autentikasi dan RBAC per peran", () => {
     await page.goto("/katalog");
     await expect(page).toHaveURL(/\/login/);
 
-    await page.getByLabel("Email kampus").fill("peminjam1@kampus.ac.id");
+    await page.getByLabel("Email kampus").fill("peminjam1@paramadina.ac.id");
     await page.getByLabel("Kata sandi").fill("kata-sandi-salah");
     await page.getByRole("button", { name: "Masuk" }).click();
 
@@ -35,7 +35,7 @@ test.describe("Autentikasi dan RBAC per peran", () => {
 
   const roleCases = [
     {
-      email: "peminjam1@kampus.ac.id",
+      email: "peminjam1@paramadina.ac.id",
       roleLabel: "Peminjam",
       allowedLinks: ["Katalog", "Ajukan Pinjaman", "Peminjaman Saya"],
       forbiddenLinks: [
@@ -54,7 +54,7 @@ test.describe("Autentikasi dan RBAC per peran", () => {
       ],
     },
     {
-      email: "penyetuju@kampus.ac.id",
+      email: "penyetuju@paramadina.ac.id",
       roleLabel: "Penyetuju",
       allowedLinks: [
         "Katalog",
@@ -67,7 +67,7 @@ test.describe("Autentikasi dan RBAC per peran", () => {
       forbiddenRoutes: ["/petugas", "/barang", "/admin"],
     },
     {
-      email: "petugas@kampus.ac.id",
+      email: "petugas@paramadina.ac.id",
       roleLabel: "Petugas",
       allowedLinks: [
         "Katalog",
@@ -81,7 +81,7 @@ test.describe("Autentikasi dan RBAC per peran", () => {
       forbiddenRoutes: ["/persetujuan", "/admin"],
     },
     {
-      email: "admin@kampus.ac.id",
+      email: "admin@paramadina.ac.id",
       roleLabel: "Admin",
       allowedLinks: [
         "Katalog",

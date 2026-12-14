@@ -3,7 +3,7 @@ test("borrower filters the catalog and opens the monthly stock calendar", async 
   page,
 }) => {
   await page.goto("/login");
-  await page.getByLabel("Email kampus").fill("peminjam1@kampus.ac.id");
+  await page.getByLabel("Email kampus").fill("peminjam1@paramadina.ac.id");
   await page.getByLabel("Kata sandi").fill(process.env.SEED_PASSWORD!);
   await page.getByRole("button", { name: "Masuk" }).click();
   await page.getByLabel("Cari barang").fill("Proyektor");
@@ -13,11 +13,9 @@ test("borrower filters the catalog and opens the monthly stock calendar", async 
   await page.getByLabel("Ketersediaan").selectOption("available");
   await page.getByRole("button", { name: "Terapkan" }).click();
   await expect(
-    page
-      .getByRole("article")
-      .filter({
-        has: page.getByRole("link", { name: "Proyektor", exact: true }),
-      }),
+    page.getByRole("article").filter({
+      has: page.getByRole("link", { name: "Proyektor", exact: true }),
+    }),
   ).toContainText("3 dari 3 unit tersedia");
   await page.getByRole("link", { name: "Proyektor", exact: true }).click();
   await expect(

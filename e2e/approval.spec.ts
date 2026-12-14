@@ -3,7 +3,7 @@ import { wibMinute } from "../src/lib/catalog-dates";
 
 async function login(page: Page, account: string) {
   await page.goto("/login");
-  await page.getByLabel("Email kampus").fill(`${account}@kampus.ac.id`);
+  await page.getByLabel("Email kampus").fill(`${account}@paramadina.ac.id`);
   await page.getByLabel("Kata sandi").fill(process.env.SEED_PASSWORD!);
   await page.getByRole("button", { name: "Masuk" }).click();
   await page.waitForURL(/\/katalog/);
@@ -30,13 +30,11 @@ for (const outcome of ["Setujui", "Tolak"] as const) {
       await page.getByLabel("Tujuan peminjaman").fill("Dokumentasi");
       await page.getByLabel("Nama kegiatan").fill("Seminar");
       await page.getByLabel("Nomor kontak").fill("08123456789");
-      await page
-        .locator("#loan-document")
-        .setInputFiles({
-          name: "surat.pdf",
-          mimeType: "application/pdf",
-          buffer: Buffer.from("%PDF-1.4\nSurat\n%%EOF\n"),
-        });
+      await page.locator("#loan-document").setInputFiles({
+        name: "surat.pdf",
+        mimeType: "application/pdf",
+        buffer: Buffer.from("%PDF-1.4\nSurat\n%%EOF\n"),
+      });
       await expect(
         page.getByRole("button", { name: "Hapus berkas" }),
       ).toBeVisible();

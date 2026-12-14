@@ -3,7 +3,7 @@ import { wibMinute } from "../src/lib/catalog-dates";
 
 async function login(page: Page) {
   await page.goto("/login");
-  await page.getByLabel("Email kampus").fill("peminjam1@kampus.ac.id");
+  await page.getByLabel("Email kampus").fill("peminjam1@paramadina.ac.id");
   await page.getByLabel("Kata sandi").fill(process.env.SEED_PASSWORD!);
   await page.getByRole("button", { name: "Masuk" }).click();
   await page.waitForURL(/\/katalog/);
@@ -66,13 +66,11 @@ test("submits a category requiring a private document for approval", async ({
   await expect(page.locator("form").getByRole("alert")).toContainText(
     "dokumen",
   );
-  await page
-    .locator("#loan-document")
-    .setInputFiles({
-      name: "surat.pdf",
-      mimeType: "application/pdf",
-      buffer: Buffer.from("%PDF-1.4\nSurat kegiatan\n%%EOF\n"),
-    });
+  await page.locator("#loan-document").setInputFiles({
+    name: "surat.pdf",
+    mimeType: "application/pdf",
+    buffer: Buffer.from("%PDF-1.4\nSurat kegiatan\n%%EOF\n"),
+  });
   await expect(
     page.getByRole("button", { name: "Hapus berkas" }),
   ).toBeVisible();

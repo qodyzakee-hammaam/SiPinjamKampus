@@ -1,6 +1,7 @@
 import { compare } from "bcryptjs";
 import { CredentialsSignin } from "@auth/core/errors";
 import { z } from "zod";
+import { isAllowedEmailDomain } from "@/lib/auth/email-domain";
 import {
   clientIdentifier,
   isRateLimited,
@@ -23,12 +24,7 @@ export async function authenticate(input: unknown, request: Request) {
   const parsed = credentials.safeParse(input);
   if (!parsed.success) return null;
   const { email, password } = parsed.data;
-  const domains = (process.env.ALLOWED_EMAIL_DOMAINS ?? "")
-    .toLowerCase()
-    .split(",")
-    .map((s) => s.trim())
-    .filter(Boolean);
-  if (domains.length && !domains.includes(email.split("@")[1])) return null;
+  if (!isAllowedEmailDomain(email)) return null;
 
   // Shared by the login form and the Auth.js credentials callback.
   const ip = clientIdentifier(request.headers, email);

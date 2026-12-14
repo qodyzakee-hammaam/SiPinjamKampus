@@ -2,6 +2,10 @@ import { hash } from "bcryptjs";
 import { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 import {
+  allowedEmailDomains,
+  isAllowedEmailDomain,
+} from "@/lib/auth/email-domain";
+import {
   createUserSchema,
   registerSchema,
   updateUserSchema,
@@ -10,27 +14,16 @@ import { recordAuditLog } from "@/server/services/audit-service";
 import { fromZodError, ServiceError } from "@/server/services/errors";
 
 function checkAllowedDomain(email: string) {
-  const domains = (process.env.ALLOWED_EMAIL_DOMAINS ?? "")
-    .toLowerCase()
-    .split(",")
-    .map((entry) => entry.trim())
-    .filter(Boolean);
+  const domains = allowedEmailDomains();
+  if (domains.length === 0 || isAllowedEmailDomain(email)) return;
 
-  if (domains.length > 0) {
-    const domain = email.split("@")[1] ?? "";
-    if (!domains.includes(domain)) {
-      throw new ServiceError(
-        "DOMAIN_NOT_ALLOWED",
-        `Domain email harus salah satu dari: ${domains.join(", ")}.`,
-        {
-          status: 400,
-          fieldErrors: {
-            email: [`Gunakan email dengan domain ${domains.join(", ")}.`],
-          },
-        },
-      );
-    }
-  }
+  const label = domains.map((domain) => `@${domain}`).join(", ");
+  throw new ServiceError("DOMAIN_NOT_ALLOWED", `Domain email harus ${label}.`, {
+    status: 400,
+    fieldErrors: {
+      email: [`Gunakan email dengan domain ${label}.`],
+    },
+  });
 }
 
 const userPublicSelect = {

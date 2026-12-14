@@ -13,7 +13,7 @@ afterAll(async () => {
 
 describe("self registration", () => {
   it("creates an active borrower account with a hashed password", async () => {
-    const email = `pendaftar-${Date.now()}@kampus.ac.id`;
+    const email = `pendaftar-${Date.now()}@paramadina.ac.id`;
     tempEmails.push(email);
 
     const created = await registerUser({
@@ -42,7 +42,7 @@ describe("self registration", () => {
     await expect(
       registerUser({
         name: "Peminjam Satu",
-        email: "peminjam1@kampus.ac.id",
+        email: "peminjam1@paramadina.ac.id",
         password: "password-aman-1234",
         confirmPassword: "password-aman-1234",
       }),
@@ -51,7 +51,7 @@ describe("self registration", () => {
     await expect(
       registerUser({
         name: "Pendaftar Baru",
-        email: `beda-${Date.now()}@kampus.ac.id`,
+        email: `beda-${Date.now()}@paramadina.ac.id`,
         password: "password-aman-1234",
         confirmPassword: "password-aman-5678",
       }),

@@ -15,7 +15,7 @@ it("provides the four campus roles and a usable hashed seed password", async () 
           "peminjam1",
           "peminjam2",
           "peminjam3",
-        ].map((name) => `${name}@kampus.ac.id`),
+        ].map((name) => `${name}@paramadina.ac.id`),
       },
     },
   });

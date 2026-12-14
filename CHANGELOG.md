@@ -1,5 +1,14 @@
 # Changelog
 
+## Domain email Paramadina dan penyegaran antarmuka
+
+- Login dan pendaftaran kini hanya menerima email `@paramadina.ac.id` beserta subdomainnya (mis. `@students.paramadina.ac.id`). Satu helper `src/lib/auth/email-domain.ts` dipakai oleh Auth.js dan pembuatan pengguna admin, sehingga aturan tidak lagi terduplikasi. Domain mirip seperti `paramadina.ac.id.evil.com` ditolak. `ALLOWED_EMAIL_DOMAINS` di `.env.example` dan Production menjadi `paramadina.ac.id`.
+- Data Production: akun lama `admin@kampus.ac.id` dan `qody@kampus.ac.id` diubah ke `@paramadina.ac.id` agar riwayat pinjaman, persetujuan, dan notifikasi tetap utuh. Akun seed `@kampus.ac.id` tanpa riwayat dihapus; seed, fixture, dan E2E memakai domain baru. Pemeriksaan domain tetap dapat dimatikan dengan `ALLOWED_EMAIL_DOMAINS` kosong untuk pengembangan.
+- Beranda publik ditulis ulang: hero satu layar dengan cuplikan katalog, alur “Ajukan → Disetujui → Ambil dan kembalikan”, CTA Daftar/Masuk, serta animasi masuk yang menghormati `prefers-reduced-motion`.
+- Kelas tombol bersama (`btn`, `btn-primary`, `btn-outline`, `btn-danger`, `btn-warning`, `btn-ghost`, `btn-sm`) menggantikan kelas tombol yang berbeda-beda; semua tombol minimum 44 px dan memiliki state hover, tekan, fokus, serta nonaktif.
+- Navigasi samping dan menu seluler dikelompokkan per peran: Peminjam, Petugas, Penyetuju, dan Admin. Admin melihat seluruh grup; peran lain hanya grupnya. Menu seluler dapat digulir pada layar pendek dan navigasi bawah tetap tersedia.
+- Lint, typecheck, build, 76 tes unit/integrasi dan 20 tes E2E lulus.
+
 ## Wajib persetujuan untuk semua kategori
 
 - Semua kategori kini `requiresApproval = true`, sehingga setiap pengajuan peminjaman masuk `PENDING` dan menunggu keputusan penyetuju/admin. Sebelumnya kategori Perlengkapan Acara dan Peralatan Umum langsung `APPROVED` tanpa persetujuan.
@@ -27,43 +36,51 @@
 - Penerimaan akhir dan tag `v1.0.0` menunggu smoke login akun Admin Production, verifikasi DNS pengirim Resend dan bukti email masuk, serta konfirmasi retensi backup Production 30 hari. Lihat `docs/DECISIONS.md`.
 
 ## Fase 8 — Laporan dan aksesibilitas
+
 - Riwayat per barang dan unduhan CSV untuk petugas/admin, pesan pemulihan dan halaman 404 berbahasa Indonesia.
 - Lint, typecheck, build, 61 tes unit/integrasi dan 19 tes browser lulus. Lighthouse Accessibility halaman awal: 100.
 - Berikutnya: Fase 9 — keamanan dan operasi.
 
 ## Fase 7 — Pengingat dan keterlambatan
+
 - Cron harian memproses pengingat WIB, keterlambatan, pembatalan no-show dan percobaan ulang email. Filter serta label memakai status efektif sebelum cron berjalan.
 - Lint, typecheck, build, 56 tes unit/integrasi dan 14 E2E lulus lokal. Penerimaan email Resend tetap menunggu DNS.
 - Berikutnya: Fase 8 — laporan dan aksesibilitas.
 
 ## Fase 6 — Serah terima dan pengembalian
+
 - Petugas mencatat jumlah per kondisi, foto privat, dan insiden stok dalam satu transaksi. Peminjam dan petugas dapat mencetak bukti. Dashboard memakai tanggal WIB.
 - Lint, typecheck, build, 53 tes unit/integrasi dan 14 E2E lulus lokal, termasuk alur pengembalian rusak.
 - Berikutnya: Fase 7 — pengingat dan keterlambatan.
 
 ## Fase 5 — Persetujuan
+
 - Antrean keputusan dengan alasan, audit, notifikasi, revisi dan pengajuan ulang dengan pemeriksaan stok baru. Keputusan bersamaan tidak menggandakan riwayat.
 - Lint, typecheck, build, 48 tes unit/integrasi dan 12 tes E2E lulus, termasuk revisi → disetujui serta revisi → ditolak.
 - Berikutnya: Fase 6 — Serah Terima & Pengembalian.
 
 ## Fase 4 — Pengajuan Peminjaman
+
 - Keranjang, dokumen PDF privat, validasi aturan kategori, transaksi dengan penguncian stok, kode PJM, notifikasi email, riwayat dan pembatalan mandiri.
 - PostgreSQL lokal: 39 tes unit/integrasi termasuk perebutan stok terakhir. Alur browser pengajuan, konflik dan pembatalan terverifikasi dengan Mailpit.
 - Berikutnya: Fase 5 — Persetujuan.
 
 ## Fase 3 — Katalog & Ketersediaan
+
 - Semua peran dapat mencari barang aktif, memfilter kategori, jadwal WIB dan ketersediaan, serta membuka kalender stok harian per barang.
 - Stok minimum memakai puncak peminjaman bersamaan dalam rentang `[mulai, selesai)`. Unit rusak dan pinjaman terlambat yang belum kembali mengurangi ketersediaan, termasuk sebelum cron menandai keterlambatan.
 - Lint, typecheck, build, 30 tes unit/integrasi PostgreSQL dan 8 E2E Chromium lulus. Cakupan baris service ketersediaan 94,11%.
 - Berikutnya: Fase 4 — Pengajuan Peminjaman.
 
 ## Fase 2 — Master Data
+
 - Admin mengelola kategori, aturan dan pengguna di `/admin`. Petugas dan admin mengelola barang, foto, status dan penyesuaian stok beralasan di `/barang`. Perubahan data dan audit disimpan dalam satu transaksi. Barang dengan riwayat dinonaktifkan saat dihapus.
 - Tes: 25 unit/integrasi pada PostgreSQL 16 dan tujuh E2E Chromium lulus; cakupan baris service bisnis 93%. Lint, typecheck dan build lulus.
 - Penyimpanan: lihat `docs/DECISIONS.md`. Tes unggah otomatis memakai penyimpanan lokal.
 - Berikutnya: Fase 3 — Katalog & Ketersediaan.
 
 ## Fase 1 — Autentikasi & RBAC
+
 - Selesai: login/logout berbasis Auth.js Credentials (`bcryptjs`), proxy proteksi rute (`src/proxy.ts`), helper `requireRole` & `requireApiRole` (`src/lib/auth/session.ts`) dengan `io()` untuk kompatibilitas Cache Components, serta shell navigasi responsif sesuai peran (`src/components/app-shell.tsx`).
 - Tes: 17 tes unit/integrasi Vitest (`rbac.test.ts`, `auth-credentials.test.ts`, `seed.test.ts`) dan 5 skenario E2E Playwright (`e2e/auth-rbac.spec.ts`) untuk alur penolakan akses, login/logout, dan menu per peran; seluruhnya lulus.
 - Keputusan penting: augmentasi tipe JWT Auth.js v5 pada `@auth/core/jwt`, serta penambahan rute `/pengajuan` pada menu bersama seluruh peran agar alur peminjaman dapat diakses langsung dari navigasi utama.

@@ -4,7 +4,7 @@ test("officers can reach handover from the four daily queues", async ({
   page,
 }) => {
   await page.goto("/login");
-  await page.getByLabel("Email kampus").fill("petugas@kampus.ac.id");
+  await page.getByLabel("Email kampus").fill("petugas@paramadina.ac.id");
   await page.getByLabel("Kata sandi").fill(process.env.SEED_PASSWORD!);
   await page.getByRole("button", { name: "Masuk" }).click();
   await page.waitForURL(/\/katalog/);

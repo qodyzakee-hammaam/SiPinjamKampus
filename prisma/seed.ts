@@ -54,7 +54,7 @@ async function seed() {
       ["peminjam3", "BORROWER"],
     ] as const;
     for (const [name, role] of users) {
-      const email = `${name}@kampus.ac.id`;
+      const email = `${name}@paramadina.ac.id`;
       await tx.user.upsert({
         where: { email },
         create: { name, email, role, passwordHash },

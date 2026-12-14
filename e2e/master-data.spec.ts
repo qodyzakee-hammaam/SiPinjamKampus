@@ -21,9 +21,9 @@ test.describe("Fase 2 — Master Data", () => {
   test("admin mengelola kategori dan pengguna melalui UI", async ({ page }) => {
     const suffix = Date.now();
     const categoryName = `Kategori E2E ${suffix}`;
-    const userEmail = `e2e-user-${suffix}@kampus.ac.id`;
+    const userEmail = `e2e-user-${suffix}@paramadina.ac.id`;
 
-    await loginAs(page, "admin@kampus.ac.id", seedPassword);
+    await loginAs(page, "admin@paramadina.ac.id", seedPassword);
     await page.goto("/admin");
 
     await page.getByRole("button", { name: "Tambah Kategori" }).click();
@@ -60,7 +60,7 @@ test.describe("Fase 2 — Master Data", () => {
       "base64",
     );
 
-    await loginAs(page, "petugas@kampus.ac.id", seedPassword);
+    await loginAs(page, "petugas@paramadina.ac.id", seedPassword);
     await page.goto("/barang");
 
     await page.getByRole("button", { name: "Tambah Barang" }).click();
@@ -81,7 +81,9 @@ test.describe("Fase 2 — Master Data", () => {
 
     await row.getByRole("button", { name: "Stok" }).click();
     await page.getByLabel("Jumlah tidak tersedia").fill("2");
-    await page.getByLabel("Alasan penyesuaian").fill("Satu unit sedang diservis");
+    await page
+      .getByLabel("Alasan penyesuaian")
+      .fill("Satu unit sedang diservis");
     await page.getByRole("button", { name: "Simpan Penyesuaian" }).click();
 
     await expect(row).toContainText("3 / 5 total (2 rusak)");

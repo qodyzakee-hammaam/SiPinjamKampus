@@ -14,7 +14,7 @@ npm run db:setup
 npm run dev
 ```
 
-Buka http://localhost:3000. Kotak surat pengembangan: http://localhost:8025. Seed membuat enam akun `@kampus.ac.id` (admin, petugas, penyetuju, peminjam1–3), empat kategori dan 15 barang. Kata sandi akun lokal adalah `SEED_PASSWORD` di `.env`; seed ulang tidak meresetnya. Gunakan checkout lokal tanpa `.env.local` Production karena Prisma memprioritaskan `.env.local` saat memuat URL migrasi.
+Buka http://localhost:3000. Kotak surat pengembangan: http://localhost:8025. Seed membuat enam akun `@paramadina.ac.id` (admin, petugas, penyetuju, peminjam1–3), empat kategori dan 15 barang. Kata sandi akun lokal adalah `SEED_PASSWORD` di `.env`; seed ulang tidak meresetnya. Gunakan checkout lokal tanpa `.env.local` Production karena Prisma memprioritaskan `.env.local` saat memuat URL migrasi.
 
 ## Pemeriksaan
 

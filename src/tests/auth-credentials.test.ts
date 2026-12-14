@@ -22,11 +22,11 @@ describe("credentials authentication", () => {
   it("authenticates an active seeded user with matching password", async () => {
     const password = process.env.SEED_PASSWORD!;
     const user = await authenticate(
-      { email: "  PEMINJAM1@kampus.ac.id ", password },
+      { email: "  PEMINJAM1@paramadina.ac.id ", password },
       request,
     );
     expect(user).toMatchObject({
-      email: "peminjam1@kampus.ac.id",
+      email: "peminjam1@paramadina.ac.id",
       role: "BORROWER",
     });
   });
@@ -36,7 +36,7 @@ describe("credentials authentication", () => {
       .spyOn(rateLimit, "isRateLimited")
       .mockResolvedValueOnce(true);
     const input = {
-      email: "  PEMINJAM1@kampus.ac.id ",
+      email: "  PEMINJAM1@paramadina.ac.id ",
       password: process.env.SEED_PASSWORD!,
     };
     await expect(authenticate(input, request)).rejects.toMatchObject({
@@ -44,7 +44,7 @@ describe("credentials authentication", () => {
     });
     expect(check).toHaveBeenCalledWith(
       "login-email",
-      "peminjam1@kampus.ac.id",
+      "peminjam1@paramadina.ac.id",
       10,
     );
     check.mockClear().mockResolvedValueOnce(false).mockResolvedValueOnce(true);
@@ -57,7 +57,7 @@ describe("credentials authentication", () => {
   it("rejects wrong password or malformed payload", async () => {
     expect(
       await authenticate(
-        { email: "peminjam1@kampus.ac.id", password: "wrong-password" },
+        { email: "peminjam1@paramadina.ac.id", password: "wrong-password" },
         request,
       ),
     ).toBeNull();
@@ -70,7 +70,7 @@ describe("credentials authentication", () => {
   });
 
   it("rejects inactive user accounts", async () => {
-    const email = `nonaktif-${Date.now()}@kampus.ac.id`;
+    const email = `nonaktif-${Date.now()}@paramadina.ac.id`;
     tempEmails.push(email);
     const passwordHash = await hash("password-uji-1234", 10);
     await db.user.create({
@@ -90,7 +90,7 @@ describe("credentials authentication", () => {
 
   it("enforces ALLOWED_EMAIL_DOMAINS when configured", async () => {
     const prev = process.env.ALLOWED_EMAIL_DOMAINS;
-    process.env.ALLOWED_EMAIL_DOMAINS = "kampus.ac.id";
+    process.env.ALLOWED_EMAIL_DOMAINS = "paramadina.ac.id";
     try {
       const email = `luar-${Date.now()}@gmail.com`;
       tempEmails.push(email);

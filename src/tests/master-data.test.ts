@@ -64,7 +64,7 @@ describe("storage file validation helpers", () => {
 describe("category master data service", () => {
   it("creates, updates, prevents deleting in-use category, and writes audit logs", async () => {
     const admin = await db.user.findUniqueOrThrow({
-      where: { email: "admin@kampus.ac.id" },
+      where: { email: "admin@paramadina.ac.id" },
     });
     const suffix = Date.now();
 
@@ -118,10 +118,10 @@ describe("category master data service", () => {
 describe("item master data and stock adjustment service", () => {
   it("validates stock bounds, audits adjustments, and deactivates items with loan history", async () => {
     const officer = await db.user.findUniqueOrThrow({
-      where: { email: "petugas@kampus.ac.id" },
+      where: { email: "petugas@paramadina.ac.id" },
     });
     const borrower = await db.user.findUniqueOrThrow({
-      where: { email: "peminjam1@kampus.ac.id" },
+      where: { email: "peminjam1@paramadina.ac.id" },
     });
     const category = await db.category.findUniqueOrThrow({
       where: { name: "Peralatan Umum" },
@@ -205,10 +205,10 @@ describe("item master data and stock adjustment service", () => {
 describe("user management service", () => {
   it("creates, updates, enforces safeguards, and audits users without storing secrets", async () => {
     const admin = await db.user.findUniqueOrThrow({
-      where: { email: "admin@kampus.ac.id" },
+      where: { email: "admin@paramadina.ac.id" },
     });
     const suffix = Date.now();
-    const email = `penguji-${suffix}@kampus.ac.id`;
+    const email = `penguji-${suffix}@paramadina.ac.id`;
 
     const created = await createUser(admin.id, {
       name: "Penguji Baru",
@@ -325,8 +325,10 @@ it("keeps inventory status and audit consistent and rejects invalid stock", asyn
 });
 it("preserves unique accounts and the last active administrator", async () => {
   const accounts = await listUsers();
-  const admin = accounts.find((u) => u.email === "admin@kampus.ac.id")!;
-  const borrower = accounts.find((u) => u.email === "peminjam1@kampus.ac.id")!;
+  const admin = accounts.find((u) => u.email === "admin@paramadina.ac.id")!;
+  const borrower = accounts.find(
+    (u) => u.email === "peminjam1@paramadina.ac.id",
+  )!;
   const input = {
     name: admin.name,
     email: admin.email,

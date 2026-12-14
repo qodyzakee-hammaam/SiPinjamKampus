@@ -7,7 +7,7 @@ const history = "/barang/seed-kursi-lipat/riwayat";
 
 async function login(page: Page, account: string) {
   await page.goto("/login");
-  await page.getByLabel("Email kampus").fill(`${account}@kampus.ac.id`);
+  await page.getByLabel("Email kampus").fill(`${account}@paramadina.ac.id`);
   await page.getByLabel("Kata sandi").fill(process.env.SEED_PASSWORD!);
   await page.getByRole("button", { name: "Masuk" }).click();
   await page.waitForURL(/\/katalog/);
