@@ -5,6 +5,7 @@ import {
   canAccessSection,
   checkRoleAccess,
   getAllowedSections,
+  getSectionGroups,
   isRoleAllowed,
   sections,
 } from "@/lib/auth/rbac";
@@ -50,6 +51,29 @@ describe("role access guard", () => {
     expect(
       checkRoleAccess({ id: "u1", role: "BORROWER" as const }, []),
     ).toEqual({ id: "u1", role: "BORROWER" });
+  });
+
+  it("groups navigation by role", () => {
+    expect(getSectionGroups("BORROWER").map((group) => group.title)).toEqual([
+      "Peminjam",
+    ]);
+    expect(getSectionGroups("OFFICER").map((group) => group.title)).toEqual([
+      "Peminjam",
+      "Petugas",
+    ]);
+    expect(getSectionGroups("APPROVER").map((group) => group.title)).toEqual([
+      "Peminjam",
+      "Penyetuju",
+    ]);
+    expect(getSectionGroups("ADMIN").map((group) => group.title)).toEqual([
+      "Peminjam",
+      "Petugas",
+      "Penyetuju",
+      "Admin",
+    ]);
+    expect(
+      getSectionGroups("ADMIN").flatMap((group) => group.sections),
+    ).toHaveLength(sections.length);
   });
 
   it("throws 401 when user session is missing", () => {
