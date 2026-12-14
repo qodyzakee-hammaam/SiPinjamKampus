@@ -123,7 +123,9 @@ describe("item master data and stock adjustment service", () => {
     const borrower = await db.user.findUniqueOrThrow({
       where: { email: "peminjam1@kampus.ac.id" },
     });
-    const category = await db.category.findFirstOrThrow();
+    const category = await db.category.findUniqueOrThrow({
+      where: { name: "Peralatan Umum" },
+    });
     const suffix = Date.now();
 
     await expect(
@@ -146,9 +148,14 @@ describe("item master data and stock adjustment service", () => {
     });
     createdItemIds.push(item.id);
 
-    await expect(updateItem(officer.id, item.id, {
-      name: item.name, categoryId: category.id, totalStock: 4, unavailableStock: 1,
-    })).rejects.toThrow(/penyesuaian/i);
+    await expect(
+      updateItem(officer.id, item.id, {
+        name: item.name,
+        categoryId: category.id,
+        totalStock: 4,
+        unavailableStock: 1,
+      }),
+    ).rejects.toThrow(/penyesuaian/i);
     const updated = await updateItem(officer.id, item.id, {
       name: `Proyektor Cadangan v2 ${suffix}`,
       categoryId: category.id,
@@ -247,43 +254,112 @@ describe("user management service", () => {
   });
 });
 
- it("rejects duplicate categories and missing records without changing existing data", async () => {
-   const [first, second] = await listCategories();
-   await expect(createCategory("test", first)).rejects.toMatchObject({ code: "CATEGORY_EXISTS" });
-   await expect(updateCategory("test", second.id, first)).rejects.toMatchObject({ code: "CATEGORY_EXISTS" });
-   await expect(updateCategory("test", "missing", first)).rejects.toMatchObject({ status: 404 });
-   await expect(deleteCategory("test", "missing")).rejects.toMatchObject({ status: 404 });
- });
- it("keeps inventory status and audit consistent and rejects invalid stock", async () => {
-   const [category] = await listCategories();
-   const input = { name: "Barang uji status", categoryId: category.id, totalStock: 1 };
-   const item = await createItem("test", input);
-   createdItemIds.push(item.id);
-   await toggleItemStatus("test", item.id, "INACTIVE");
-   expect((await listItemsForManagement()).find(i => i.id === item.id)?.status).toBe("INACTIVE");
-   expect(await listRecentAuditLogs()).toContainEqual(expect.objectContaining({entityId:item.id,action:"ITEM_STATUS_CHANGED"}));
-   await expect(adjustUnavailableStock("test", item.id, {unavailableStock:2,reason:"Dalam perbaikan"})).rejects.toMatchObject({code:"INVALID_STOCK"});
-   await expect(createItem("test", {...input,categoryId:"missing"})).rejects.toMatchObject({status:404});
-   await expect(updateItem("test", item.id, {...input,categoryId:"missing"})).rejects.toMatchObject({status:404});
-   await expect(updateItem("test", "missing", input)).rejects.toMatchObject({status:404});
-   await expect(toggleItemStatus("test", "missing", "ACTIVE")).rejects.toMatchObject({status:404});
-   await expect(deleteOrDeactivateItem("test", "missing")).rejects.toMatchObject({status:404});
- });
- it("preserves unique accounts and the last active administrator", async () => {
-   const accounts = await listUsers();
-   const admin = accounts.find(u=>u.email === "admin@kampus.ac.id")!;
-   const borrower = accounts.find(u=>u.email === "peminjam1@kampus.ac.id")!;
-   const input = {name:admin.name, email:admin.email, role:"BORROWER", isActive:true};
-   expect(admin).not.toHaveProperty("passwordHash");
-   await expect(updateUser(admin.id, admin.id, input)).rejects.toMatchObject({code:"LAST_ADMIN"});
-   await expect(updateUser(admin.id, admin.id, {...input,isActive:false})).rejects.toMatchObject({code:"SELF_DEACTIVATE"});
-   await expect(updateUser(admin.id, borrower.id, input)).rejects.toMatchObject({code:"EMAIL_EXISTS"});
-   await expect(createUser(admin.id, {...input,password:"duplicate-test"})).rejects.toMatchObject({code:"EMAIL_EXISTS"});
-   await expect(updateUser(admin.id,"missing",input)).rejects.toMatchObject({status:404});
-   await expect(toggleUserActive(admin.id,"missing",false)).rejects.toMatchObject({status:404});
- });
- it("maps validation errors to form fields without exposing database errors", async () => {
-   const error = await createCategory("test", {}).catch(toServiceErrorShape);
-   expect(error).toMatchObject({code:"VALIDATION_ERROR", fieldErrors:{name:expect.any(Array)}});
-   expect(toServiceErrorShape(new Error("database details"))).toMatchObject({code:"INTERNAL_ERROR"});
- });
+it("rejects duplicate categories and missing records without changing existing data", async () => {
+  const rules = { maxDurationDays: 3, maxQuantity: 5 };
+  const first = await createCategory("test", {
+    ...rules,
+    name: `Kategori ${crypto.randomUUID()}`,
+  });
+  createdCategoryIds.push(first.id);
+  const second = await createCategory("test", {
+    ...rules,
+    name: `Kategori ${crypto.randomUUID()}`,
+  });
+  createdCategoryIds.push(second.id);
+  expect((await listCategories()).map(({ id }) => id)).toContain(second.id);
+  await expect(createCategory("test", first)).rejects.toMatchObject({
+    code: "CATEGORY_EXISTS",
+  });
+  await expect(updateCategory("test", second.id, first)).rejects.toMatchObject({
+    code: "CATEGORY_EXISTS",
+  });
+  await expect(updateCategory("test", "missing", first)).rejects.toMatchObject({
+    status: 404,
+  });
+  await expect(deleteCategory("test", "missing")).rejects.toMatchObject({
+    status: 404,
+  });
+});
+it("keeps inventory status and audit consistent and rejects invalid stock", async () => {
+  const category = await db.category.findUniqueOrThrow({
+    where: { name: "Peralatan Umum" },
+  });
+  const input = {
+    name: "Barang uji status",
+    categoryId: category.id,
+    totalStock: 1,
+  };
+  const item = await createItem("test", input);
+  createdItemIds.push(item.id);
+  await toggleItemStatus("test", item.id, "INACTIVE");
+  expect(
+    (await listItemsForManagement()).find((i) => i.id === item.id)?.status,
+  ).toBe("INACTIVE");
+  expect(await listRecentAuditLogs()).toContainEqual(
+    expect.objectContaining({
+      entityId: item.id,
+      action: "ITEM_STATUS_CHANGED",
+    }),
+  );
+  await expect(
+    adjustUnavailableStock("test", item.id, {
+      unavailableStock: 2,
+      reason: "Dalam perbaikan",
+    }),
+  ).rejects.toMatchObject({ code: "INVALID_STOCK" });
+  await expect(
+    createItem("test", { ...input, categoryId: "missing" }),
+  ).rejects.toMatchObject({ status: 404 });
+  await expect(
+    updateItem("test", item.id, { ...input, categoryId: "missing" }),
+  ).rejects.toMatchObject({ status: 404 });
+  await expect(updateItem("test", "missing", input)).rejects.toMatchObject({
+    status: 404,
+  });
+  await expect(
+    toggleItemStatus("test", "missing", "ACTIVE"),
+  ).rejects.toMatchObject({ status: 404 });
+  await expect(deleteOrDeactivateItem("test", "missing")).rejects.toMatchObject(
+    { status: 404 },
+  );
+});
+it("preserves unique accounts and the last active administrator", async () => {
+  const accounts = await listUsers();
+  const admin = accounts.find((u) => u.email === "admin@kampus.ac.id")!;
+  const borrower = accounts.find((u) => u.email === "peminjam1@kampus.ac.id")!;
+  const input = {
+    name: admin.name,
+    email: admin.email,
+    role: "BORROWER",
+    isActive: true,
+  };
+  expect(admin).not.toHaveProperty("passwordHash");
+  await expect(updateUser(admin.id, admin.id, input)).rejects.toMatchObject({
+    code: "LAST_ADMIN",
+  });
+  await expect(
+    updateUser(admin.id, admin.id, { ...input, isActive: false }),
+  ).rejects.toMatchObject({ code: "SELF_DEACTIVATE" });
+  await expect(updateUser(admin.id, borrower.id, input)).rejects.toMatchObject({
+    code: "EMAIL_EXISTS",
+  });
+  await expect(
+    createUser(admin.id, { ...input, password: "duplicate-test" }),
+  ).rejects.toMatchObject({ code: "EMAIL_EXISTS" });
+  await expect(updateUser(admin.id, "missing", input)).rejects.toMatchObject({
+    status: 404,
+  });
+  await expect(
+    toggleUserActive(admin.id, "missing", false),
+  ).rejects.toMatchObject({ status: 404 });
+});
+it("maps validation errors to form fields without exposing database errors", async () => {
+  const error = await createCategory("test", {}).catch(toServiceErrorShape);
+  expect(error).toMatchObject({
+    code: "VALIDATION_ERROR",
+    fieldErrors: { name: expect.any(Array) },
+  });
+  expect(toServiceErrorShape(new Error("database details"))).toMatchObject({
+    code: "INTERNAL_ERROR",
+  });
+});
