@@ -38,7 +38,7 @@ test.describe("Fase 2 — Master Data", () => {
     await page.getByRole("button", { name: "Tambah Pengguna" }).click();
     await page.getByLabel("Nama lengkap").fill(`User E2E ${suffix}`);
     await page.getByLabel("Email kampus").fill(userEmail);
-    await page.getByLabel("Kata sandi awal").fill("password-aman-1234");
+    await page.getByLabel("Kata sandi awal").fill("PasswordAman!123");
     await page.getByRole("button", { name: "Simpan Pengguna" }).click();
 
     await expect(page.getByText(userEmail)).toBeVisible();

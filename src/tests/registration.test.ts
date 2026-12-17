@@ -19,8 +19,8 @@ describe("self registration", () => {
     const created = await registerUser({
       name: "Pendaftar Baru",
       email,
-      password: "password-aman-1234",
-      confirmPassword: "password-aman-1234",
+      password: "PasswordAman!123",
+      confirmPassword: "PasswordAman!123",
     });
 
     expect(created).toMatchObject({
@@ -29,7 +29,7 @@ describe("self registration", () => {
       isActive: true,
     });
     const stored = await db.user.findUniqueOrThrow({ where: { email } });
-    expect(stored.passwordHash).not.toBe("password-aman-1234");
+    expect(stored.passwordHash).not.toBe("PasswordAman!123");
 
     const audit = await db.auditLog.findFirst({
       where: { entity: "User", entityId: created.id },
@@ -43,8 +43,8 @@ describe("self registration", () => {
       registerUser({
         name: "Peminjam Satu",
         email: "peminjam1@paramadina.ac.id",
-        password: "password-aman-1234",
-        confirmPassword: "password-aman-1234",
+        password: "PasswordAman!123",
+        confirmPassword: "PasswordAman!123",
       }),
     ).rejects.toMatchObject({ code: "EMAIL_EXISTS", status: 409 });
 
@@ -52,8 +52,8 @@ describe("self registration", () => {
       registerUser({
         name: "Pendaftar Baru",
         email: `beda-${Date.now()}@paramadina.ac.id`,
-        password: "password-aman-1234",
-        confirmPassword: "password-aman-5678",
+        password: "PasswordAman!123",
+        confirmPassword: "PasswordAman!456",
       }),
     ).rejects.toMatchObject({ code: "VALIDATION_ERROR" });
   });

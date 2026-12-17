@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { strongPasswordSchema } from "@/lib/validators/password";
 
 const optionalText = (max: number, label: string) =>
   z
@@ -21,10 +22,7 @@ export const createUserSchema = z.object({
     .trim()
     .toLowerCase()
     .pipe(z.email("Format email tidak valid.").max(254)),
-  password: z
-    .string()
-    .min(8, "Kata sandi minimal 8 karakter.")
-    .max(128, "Kata sandi maksimal 128 karakter."),
+  password: strongPasswordSchema,
   identityNo: optionalText(50, "NIM/NIP"),
   organization: optionalText(120, "Unit/Organisasi"),
   role: userRoleEnum.default("BORROWER"),
@@ -56,11 +54,18 @@ export const updateUserSchema = z.object({
     .string()
     .optional()
     .transform((value) => (value && value.length > 0 ? value : undefined))
-    .refine(
-      (value) =>
-        value === undefined || (value.length >= 8 && value.length <= 128),
-      "Kata sandi baru harus antara 8 hingga 128 karakter.",
-    ),
+    .superRefine((value, ctx) => {
+      if (value === undefined) return;
+      const parsed = strongPasswordSchema.safeParse(value);
+      if (!parsed.success) {
+        for (const issue of parsed.error.issues) {
+          ctx.addIssue({
+            code: "custom",
+            message: issue.message,
+          });
+        }
+      }
+    }),
   identityNo: optionalText(50, "NIM/NIP"),
   organization: optionalText(120, "Unit/Organisasi"),
   role: userRoleEnum,

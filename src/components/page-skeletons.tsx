@@ -254,28 +254,43 @@ export function DashboardSkeleton({ label }: { label: string }) {
 /** Fallback while an auth page (login / register) loads. */
 export function AuthPageSkeleton({ label }: { label: string }) {
   return (
-    <div className="min-h-screen bg-linear-to-b from-primary-50 via-white to-white">
-      <div className="mx-auto flex min-h-screen max-w-md flex-col justify-center gap-5 px-5 py-10 sm:px-6 sm:py-16">
-        <SkeletonRegion label={label} className="grid gap-5">
-          <BackLinkSkeleton />
-          <div className="grid gap-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-            <Skeleton className="h-9 w-44" />
-            <div className="grid gap-2 pt-1">
-              <Skeleton className="h-7 w-52" />
-              <Skeleton className="h-4 w-full" />
-            </div>
-            <div className="grid gap-4 pt-2">
-              <div className="grid gap-2">
-                <Skeleton className="h-4 w-28" />
+    <div className="flex min-h-svh flex-col justify-center bg-linear-to-b from-primary-50/75 via-white to-white px-4 py-6 sm:px-6 sm:py-10">
+      <div className="mx-auto flex w-full max-w-md flex-col gap-4 lg:max-w-5xl">
+        <BackLinkSkeleton />
+        <SkeletonRegion label={label} className="w-full">
+          <div className="grid overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm lg:grid-cols-[1.02fr_0.98fr]">
+            <div className="grid gap-4 p-6 sm:p-8 lg:p-10">
+              <Skeleton className="h-9 w-44" />
+              <div className="grid gap-2 pt-1">
+                <Skeleton className="h-7 w-52" />
+                <Skeleton className="h-4 w-full" />
+              </div>
+              <div className="grid gap-4 pt-2">
+                <div className="grid gap-2">
+                  <Skeleton className="h-4 w-28" />
+                  <Skeleton className="h-11 w-full" />
+                </div>
+                <div className="grid gap-2">
+                  <Skeleton className="h-4 w-24" />
+                  <Skeleton className="h-11 w-full" />
+                </div>
                 <Skeleton className="h-11 w-full" />
               </div>
-              <div className="grid gap-2">
-                <Skeleton className="h-4 w-24" />
-                <Skeleton className="h-11 w-full" />
-              </div>
-              <Skeleton className="h-11 w-full" />
+              <Skeleton className="mx-auto mt-2 h-4 w-48" />
             </div>
-            <Skeleton className="mx-auto mt-2 h-4 w-48" />
+            <div className="hidden flex-col justify-between bg-primary-950 p-8 lg:flex xl:p-10">
+              <div className="flex items-center justify-between">
+                <Skeleton className="h-6 w-32 rounded-full bg-white/10" />
+                <Skeleton className="h-6 w-24 rounded-full bg-white/10" />
+              </div>
+              <div className="flex flex-1 items-center justify-center py-6">
+                <Skeleton className="size-64 rounded-full bg-white/10" />
+              </div>
+              <div className="grid gap-2 border-t border-white/10 pt-5">
+                <Skeleton className="h-5 w-64 bg-white/10" />
+                <Skeleton className="h-4 w-80 max-w-full bg-white/10" />
+              </div>
+            </div>
           </div>
         </SkeletonRegion>
       </div>
@@ -286,30 +301,53 @@ export function AuthPageSkeleton({ label }: { label: string }) {
 /** Fallback while the public landing page loads. */
 export function LandingPageSkeleton() {
   return (
-    <div className="min-h-screen bg-white">
-      <div className="border-b border-slate-200">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4 sm:px-6">
-          <Skeleton className="h-7 w-44" />
+    <div className="flex min-h-svh flex-col bg-linear-to-b from-primary-50/75 via-white to-white">
+      <div className="border-b border-primary-100/80 bg-white">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3.5 sm:px-8">
+          <Skeleton className="h-9 w-44" />
+          <Skeleton className="hidden h-10 w-64 rounded-full md:block" />
           <div className="flex gap-2">
-            <Skeleton className="h-10 w-24" />
-            <Skeleton className="h-10 w-24" />
+            <Skeleton className="h-10 w-24 rounded-full" />
+            <Skeleton className="hidden h-10 w-24 rounded-full sm:block" />
           </div>
         </div>
       </div>
-      <div className="mx-auto max-w-6xl px-5 py-14 sm:px-6">
-        <SkeletonRegion label="Memuat beranda…">
-          <div className="grid gap-8 lg:grid-cols-2 lg:items-center">
-            <div className="grid gap-4">
-              <Skeleton className="h-6 w-40 rounded-full" />
-              <Skeleton className="h-12 w-full" />
-              <Skeleton className="h-12 w-4/5" />
-              <Skeleton className="h-5 w-3/4" />
-              <div className="flex gap-3 pt-2">
-                <Skeleton className="h-11 w-36" />
-                <Skeleton className="h-11 w-36" />
+      <div className="mx-auto flex w-full max-w-6xl flex-1 items-center px-5 py-6 sm:px-8 sm:py-10 lg:py-12">
+        <SkeletonRegion label="Memuat beranda…" className="w-full">
+          <div className="grid w-full overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm lg:grid-cols-[1.08fr_0.92fr]">
+            <div className="grid gap-5 p-6 sm:p-10 lg:p-12">
+              <Skeleton className="h-7 w-48 rounded-full" />
+              <div className="grid gap-3">
+                <Skeleton className="h-10 w-full" />
+                <Skeleton className="h-10 w-4/5" />
+              </div>
+              <Skeleton className="h-5 w-full max-w-lg" />
+              <Skeleton className="h-5 w-3/4 max-w-md" />
+              <div className="flex flex-col gap-3 pt-2 sm:flex-row">
+                <Skeleton className="h-12 w-full sm:w-56" />
+                <Skeleton className="h-12 w-full sm:w-36" />
+              </div>
+              <div className="flex flex-wrap gap-4 border-t border-slate-100 pt-5">
+                <Skeleton className="h-4 w-44" />
+                <Skeleton className="h-4 w-36" />
               </div>
             </div>
-            <Skeleton className="h-72 w-full rounded-2xl" />
+            <div className="grid gap-5 border-t border-slate-200 bg-slate-50/80 p-6 sm:p-8 lg:border-t-0 lg:border-l lg:p-10">
+              <div className="flex items-center justify-between gap-3">
+                <Skeleton className="h-5 w-44" />
+                <Skeleton className="h-6 w-24 rounded-full" />
+              </div>
+              <div className="grid gap-3">
+                <Skeleton className="h-9 w-full rounded-full" />
+                <Skeleton className="h-9 w-full rounded-full" />
+                <Skeleton className="h-9 w-full rounded-full" />
+              </div>
+              <div className="grid grid-cols-1 gap-2.5 border-t border-slate-200 pt-5 sm:grid-cols-3">
+                <Skeleton className="h-20 w-full rounded-xl" />
+                <Skeleton className="h-20 w-full rounded-xl" />
+                <Skeleton className="h-20 w-full rounded-xl" />
+              </div>
+            </div>
           </div>
         </SkeletonRegion>
       </div>

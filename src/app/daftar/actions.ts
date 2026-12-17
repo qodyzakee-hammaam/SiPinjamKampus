@@ -7,7 +7,17 @@ import { clientIdentifier, isRateLimited } from "@/lib/rate-limit";
 import { toServiceErrorShape } from "@/server/services/errors";
 import { registerUser } from "@/server/services/user-service";
 
-export async function register(_previousError: string, formData: FormData) {
+export interface RegisterActionState {
+  error: string;
+  fieldErrors: Partial<
+    Record<"name" | "email" | "password" | "confirmPassword", string>
+  >;
+}
+
+export async function register(
+  _previousState: RegisterActionState,
+  formData: FormData,
+): Promise<RegisterActionState> {
   const input = {
     name: String(formData.get("name") ?? ""),
     email: String(formData.get("email") ?? ""),
@@ -20,16 +30,32 @@ export async function register(_previousError: string, formData: FormData) {
   try {
     limited = await isRateLimited("register-ip", ip, 5);
   } catch {
-    return "Layanan sementara tidak tersedia. Silakan coba lagi.";
+    return {
+      error: "Layanan sementara tidak tersedia. Silakan coba lagi.",
+      fieldErrors: {},
+    };
   }
   if (limited) {
-    return "Terlalu banyak percobaan pendaftaran. Coba lagi dalam satu menit.";
+    return {
+      error:
+        "Terlalu banyak percobaan pendaftaran. Coba lagi dalam satu menit.",
+      fieldErrors: {},
+    };
   }
 
   try {
     await registerUser(input);
   } catch (error) {
-    return toServiceErrorShape(error).message;
+    const shaped = toServiceErrorShape(error);
+    return {
+      error: shaped.message,
+      fieldErrors: {
+        name: shaped.fieldErrors?.name?.[0],
+        email: shaped.fieldErrors?.email?.[0],
+        password: shaped.fieldErrors?.password?.[0],
+        confirmPassword: shaped.fieldErrors?.confirmPassword?.[0],
+      },
+    };
   }
 
   try {
@@ -38,9 +64,13 @@ export async function register(_previousError: string, formData: FormData) {
       password: input.password,
       redirectTo: "/katalog",
     });
-    return "";
+    return { error: "", fieldErrors: {} };
   } catch (error) {
     if (!(error instanceof AuthError)) throw error;
-    return "Akun berhasil dibuat, tetapi gagal masuk otomatis. Silakan masuk dari halaman login.";
+    return {
+      error:
+        "Akun berhasil dibuat, tetapi gagal masuk otomatis. Silakan masuk dari halaman login.",
+      fieldErrors: {},
+    };
   }
 }

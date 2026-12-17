@@ -213,7 +213,7 @@ describe("user management service", () => {
     const created = await createUser(admin.id, {
       name: "Penguji Baru",
       email,
-      password: "password-aman-1234",
+      password: "PasswordAman!123",
       identityNo: "20260001",
       organization: "BEM Kampus",
       role: "BORROWER",
@@ -346,7 +346,7 @@ it("preserves unique accounts and the last active administrator", async () => {
     code: "EMAIL_EXISTS",
   });
   await expect(
-    createUser(admin.id, { ...input, password: "duplicate-test" }),
+    createUser(admin.id, { ...input, password: "Duplicate!123" }),
   ).rejects.toMatchObject({ code: "EMAIL_EXISTS" });
   await expect(updateUser(admin.id, "missing", input)).rejects.toMatchObject({
     status: 404,

@@ -1,13 +1,16 @@
 @import "tailwindcss";
 
 @theme {
-  /* Brand palette: #166395 with white surfaces. */
+  /* Brand palette: #166395 with white surfaces and deep navy-blue dark accents. */
   --color-primary-50: #f1f7fc;
   --color-primary-100: #dcebf6;
   --color-primary-200: #b9d7ec;
+  --color-primary-300: #87bce0;
+  --color-primary-600: #1b75ae;
   --color-primary-700: #12557e;
   --color-primary-800: #166395;
   --color-primary-900: #114e73;
+  --color-primary-950: #0a2e45;
 }
 
 @theme inline {
@@ -84,6 +87,94 @@ body {
   animation: inline-edit-reveal 180ms ease-out both;
 }
 
+@keyframes drawer-slide-in {
+  from {
+    opacity: 0;
+    transform: translate3d(24px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.drawer-enter {
+  animation: drawer-slide-in 200ms ease-out both;
+}
+
+@keyframes marquee-left {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes marquee-right {
+  from {
+    transform: translate3d(-50%, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.marquee-mask {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    black 10%,
+    black 90%,
+    transparent
+  );
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent,
+    black 10%,
+    black 90%,
+    transparent
+  );
+}
+
+.marquee-track-left {
+  animation: marquee-left var(--marquee-duration, 32s) linear infinite;
+  will-change: transform;
+}
+
+.marquee-track-right {
+  animation: marquee-right var(--marquee-duration, 36s) linear infinite;
+  will-change: transform;
+}
+
+@keyframes orbit-cw {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes orbit-ccw {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+.orbit-spin-cw {
+  animation: orbit-cw var(--orbit-duration, 36s) linear infinite;
+  will-change: transform;
+}
+
+.orbit-spin-ccw {
+  animation: orbit-ccw var(--orbit-duration, 36s) linear infinite;
+  will-change: transform;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .btn {
     transition: none;
@@ -92,7 +183,12 @@ body {
     transform: none;
   }
   .landing-enter,
-  .inline-edit-enter {
+  .inline-edit-enter,
+  .drawer-enter,
+  .marquee-track-left,
+  .marquee-track-right,
+  .orbit-spin-cw,
+  .orbit-spin-ccw {
     animation: none;
   }
 }
