@@ -1,6 +1,6 @@
 import { afterAll, expect, it } from "vitest";
 import { compare } from "bcryptjs";
-import { db } from "../lib/db";
+import { db } from "@/lib/db";
 
 afterAll(() => db.$disconnect());
 

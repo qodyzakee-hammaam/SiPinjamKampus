@@ -80,11 +80,13 @@ sipinjam-kampus/
 │  │  ├─ storage/
 │  │  ├─ mail/
 │  │  └─ validators/
-│  ├─ server/
-│  │  ├─ services/          # logika bisnis (ketersediaan, peminjaman, persetujuan)
-│  │  └─ actions/           # server actions / route handlers tipis
-│  └─ tests/
-├─ e2e/
+│  └─ server/
+│     ├─ services/          # logika bisnis (ketersediaan, peminjaman, persetujuan)
+│     └─ actions/           # server actions / route handlers tipis
+├─ tests/
+│  ├─ unit/                 # tes unit murni (Vitest, tanpa DB)
+│  ├─ integration/          # tes integrasi service & PostgreSQL (Vitest)
+│  └─ e2e/                  # tes browser end-to-end (Playwright)
 ├─ docker-compose.yml     # hanya dev lokal (postgres + mailpit)
 ├─ vercel.json            # jadwal cron, region
 ├─ .env.example

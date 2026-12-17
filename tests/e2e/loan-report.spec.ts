@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { readFile } from "node:fs/promises";
-import { wibMinute } from "../src/lib/catalog-dates";
+import { wibMinute } from "../../src/lib/catalog-dates";
 
 const report = "/api/laporan/peminjaman";
 const history = "/barang/seed-kursi-lipat/riwayat";

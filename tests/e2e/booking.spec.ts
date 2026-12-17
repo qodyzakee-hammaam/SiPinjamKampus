@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { wibMinute } from "../src/lib/catalog-dates";
+import { wibMinute } from "../../src/lib/catalog-dates";
 
 async function login(page: Page) {
   await page.goto("/login");
