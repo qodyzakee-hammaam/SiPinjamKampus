@@ -11,13 +11,13 @@ import {
   ClipboardList,
   LogOut,
   Menu,
-  PackageOpen,
   PlusCircle,
   Shield,
   Store,
   X,
 } from "lucide-react";
 import type { Role } from "@/generated/prisma/enums";
+import { BrandLogo } from "@/components/brand-logo";
 import { RealtimeSync } from "@/components/realtime-sync";
 import {
   getAllowedSections,
@@ -87,9 +87,7 @@ export function AppShell({ user, logoutAction, children }: AppShellProps) {
           href="/katalog"
           className="flex items-center gap-2 font-bold text-primary-800"
         >
-          <span className="flex size-8 items-center justify-center rounded-full bg-primary-50 text-primary-800 ring-1 ring-primary-100">
-            <PackageOpen aria-hidden="true" className="size-4" />
-          </span>
+          <BrandLogo className="size-8 shadow-xs shadow-primary-950/15" />
           <span className="tracking-tight">SiPinjam Kampus</span>
         </Link>
         <div className="flex items-center gap-2">
@@ -140,9 +138,7 @@ export function AppShell({ user, logoutAction, children }: AppShellProps) {
               />
               <div className="relative z-10 flex items-center justify-between gap-2">
                 <span className="flex items-center gap-2 text-sm font-bold tracking-tight">
-                  <span className="flex size-8 items-center justify-center rounded-full bg-white/12 ring-1 ring-white/20">
-                    <PackageOpen aria-hidden="true" className="size-4" />
-                  </span>
+                  <BrandLogo className="size-8 shadow-xs shadow-primary-950/30 ring-1 ring-white/25 rounded-lg" />
                   <span>SiPinjam Kampus</span>
                 </span>
                 <button
@@ -240,10 +236,10 @@ export function AppShell({ user, logoutAction, children }: AppShellProps) {
         <aside className="hidden h-fit rounded-xl border border-slate-200 bg-white p-5 shadow-xs md:sticky md:top-6 md:block">
           <Link
             href="/katalog"
-            className="flex items-center gap-2 text-lg font-bold text-primary-800"
+            className="group flex items-center gap-2.5 text-lg font-bold text-primary-800"
           >
-            <PackageOpen aria-hidden="true" className="size-6" />
-            <span>SiPinjam Kampus</span>
+            <BrandLogo className="size-9 shadow-xs shadow-primary-950/20 transition-transform duration-200 group-hover:scale-105 motion-reduce:transition-none" />
+            <span className="tracking-tight">SiPinjam Kampus</span>
           </Link>
           <div className="mt-4 rounded-lg bg-slate-50 p-3">
             <p className="truncate text-sm font-semibold text-slate-900">

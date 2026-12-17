@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { PackageOpen, ShieldCheck } from "lucide-react";
+import { ShieldCheck } from "lucide-react";
 import { AuthOrbitalPanel } from "@/components/auth-orbital-panel";
 import { BackLink } from "@/components/back-link";
+import { BrandLogo } from "@/components/brand-logo";
 
 export function AuthShell({
   title,
@@ -33,11 +34,9 @@ export function AuthShell({
           <main className="flex flex-col justify-center p-6 sm:p-8 lg:p-10 xl:p-11">
             <Link
               href="/"
-              className="flex w-fit items-center gap-2.5 rounded-lg text-primary-800 transition hover:text-primary-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700"
+              className="group flex w-fit items-center gap-2.5 rounded-lg text-primary-800 transition hover:text-primary-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700"
             >
-              <span className="flex size-9 items-center justify-center rounded-lg bg-primary-50 ring-1 ring-primary-100">
-                <PackageOpen aria-hidden="true" className="size-5" />
-              </span>
+              <BrandLogo className="size-9 shadow-xs shadow-primary-950/20 transition-transform duration-200 group-hover:scale-105 motion-reduce:transition-none" />
               <span className="font-bold tracking-tight">SiPinjam Kampus</span>
             </Link>
 

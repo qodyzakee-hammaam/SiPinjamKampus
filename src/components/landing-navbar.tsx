@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, LogIn, Menu, PackageOpen, X } from "lucide-react";
+import { ArrowRight, LogIn, Menu, X } from "lucide-react";
+import { BrandLogo } from "@/components/brand-logo";
 
 export interface LandingNavSection {
   id: string;
@@ -178,16 +179,11 @@ export function LandingNavbar({
             onClick={(event) => handleSectionClick(event, "beranda")}
             className="group flex shrink-0 items-center gap-2.5 rounded-full text-primary-800 transition hover:text-primary-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700"
           >
-            <span
-              className={`flex items-center justify-center rounded-full bg-primary-50 text-primary-800 ring-1 ring-primary-100 transition-all duration-300 group-hover:scale-105 group-hover:bg-primary-800 group-hover:text-white group-hover:ring-primary-800 motion-reduce:transition-none motion-reduce:group-hover:scale-100 ${
+            <BrandLogo
+              className={`shadow-xs shadow-primary-950/20 transition-all duration-300 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100 ${
                 isCondensed ? "size-8" : "size-9"
               }`}
-            >
-              <PackageOpen
-                aria-hidden="true"
-                className={isCondensed ? "size-4" : "size-5"}
-              />
-            </span>
+            />
             <span
               className={`font-bold tracking-tight transition-all duration-300 ${
                 isCondensed ? "text-sm sm:text-[15px]" : "text-base"

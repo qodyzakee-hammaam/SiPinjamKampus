@@ -2,7 +2,7 @@
 
 import { useCallback, useRef, useState } from "react";
 import Link from "next/link";
-import { PackageOpen } from "lucide-react";
+import { BrandLogo } from "@/components/brand-logo";
 
 interface FooterLinkItem {
   label: string;
@@ -78,9 +78,7 @@ export function LandingFooter() {
     <footer className="border-t border-primary-100/90 bg-white">
       <div className="mx-auto flex max-w-6xl flex-col gap-4 px-5 py-6 sm:px-8 md:flex-row md:items-center md:justify-between">
         <div className="flex flex-wrap items-center gap-2.5 text-sm">
-          <span className="flex size-7 items-center justify-center rounded-lg bg-primary-50 text-primary-800 ring-1 ring-primary-100">
-            <PackageOpen aria-hidden="true" className="size-4" />
-          </span>
+          <BrandLogo className="size-7 shadow-xs shadow-primary-950/15" />
           <span className="font-bold tracking-tight text-primary-900">
             SiPinjam Kampus
           </span>

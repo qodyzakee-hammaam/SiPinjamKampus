@@ -7,11 +7,11 @@ import {
   FileCheck2,
   Lock,
   MailCheck,
-  PackageOpen,
   Projector,
   ShieldCheck,
   type LucideIcon,
 } from "lucide-react";
+import { BrandLogo } from "@/components/brand-logo";
 
 interface OrbitNode {
   label: string;
@@ -90,8 +90,8 @@ export function AuthOrbitalPanel() {
 
           {/* Center hub */}
           <div className="relative z-20 flex size-20 flex-col items-center justify-center rounded-full border border-primary-300/45 bg-linear-to-b from-primary-800 to-primary-950 shadow-2xl shadow-primary-950/70 ring-6 ring-white/[0.06]">
-            <PackageOpen className="size-6 text-white" />
-            <span className="mt-0.5 text-[9px] font-bold tracking-wider text-primary-200 uppercase">
+            <BrandLogo variant="emblem" className="size-10" />
+            <span className="text-[9px] font-bold tracking-wider text-primary-200 uppercase">
               SiPinjam
             </span>
           </div>
