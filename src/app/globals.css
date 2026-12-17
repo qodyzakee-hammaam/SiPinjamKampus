@@ -102,6 +102,13 @@ body {
   animation: drawer-slide-in 200ms ease-out both;
 }
 
+@keyframes gs-swap {
+  from {
+    opacity: 0.6;
+    filter: blur(2px);
+  }
+}
+
 @keyframes marquee-left {
   from {
     transform: translate3d(0, 0, 0);

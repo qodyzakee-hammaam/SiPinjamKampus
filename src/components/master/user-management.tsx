@@ -12,6 +12,7 @@ import {
 } from "@/components/master/inline-edit-row";
 import { PasswordInput } from "@/components/password-input";
 import { PasswordStrengthMeter } from "@/components/password-strength-meter";
+import { GlideSelect } from "@/components/ui/glide-select";
 import {
   PASSWORD_HELPER_TEXT,
   PASSWORD_MAX_LENGTH,
@@ -111,6 +112,10 @@ export function UserManagement({
     useWatch({ control: createForm.control, name: "password" }) ?? "";
   const editPassword =
     useWatch({ control: editForm.control, name: "password" }) ?? "";
+  const createRole =
+    useWatch({ control: createForm.control, name: "role" }) ?? "BORROWER";
+  const editRole =
+    useWatch({ control: editForm.control, name: "role" }) ?? "BORROWER";
 
   function openCreate() {
     setEditing(null);
@@ -355,17 +360,25 @@ export function UserManagement({
               >
                 Peran
               </label>
-              <select
+              <GlideSelect
                 id="create-user-role"
-                {...createForm.register("role")}
-                className={fieldClassName}
-              >
-                {Object.entries(roleNames).map(([roleValue, roleLabel]) => (
-                  <option key={roleValue} value={roleValue}>
-                    {roleLabel}
-                  </option>
-                ))}
-              </select>
+                ariaLabel="Peran"
+                value={createRole}
+                onChange={(nextValue) =>
+                  createForm.setValue("role", nextValue as Role, {
+                    shouldDirty: true,
+                    shouldValidate: true,
+                  })
+                }
+                showTags={false}
+                className="mt-1"
+                options={Object.entries(roleNames).map(
+                  ([roleValue, roleLabel]) => ({
+                    value: roleValue,
+                    label: roleLabel,
+                  }),
+                )}
+              />
             </div>
 
             <div>
@@ -657,19 +670,25 @@ export function UserManagement({
                             >
                               Peran
                             </label>
-                            <select
+                            <GlideSelect
                               id="edit-user-role"
-                              {...editForm.register("role")}
-                              className={fieldClassName}
-                            >
-                              {Object.entries(roleNames).map(
-                                ([roleValue, roleLabel]) => (
-                                  <option key={roleValue} value={roleValue}>
-                                    {roleLabel}
-                                  </option>
-                                ),
+                              ariaLabel="Peran"
+                              value={editRole}
+                              onChange={(nextValue) =>
+                                editForm.setValue("role", nextValue as Role, {
+                                  shouldDirty: true,
+                                  shouldValidate: true,
+                                })
+                              }
+                              showTags={false}
+                              className="mt-1"
+                              options={Object.entries(roleNames).map(
+                                ([roleValue, roleLabel]) => ({
+                                  value: roleValue,
+                                  label: roleLabel,
+                                }),
                               )}
-                            </select>
+                            />
                           </div>
 
                           <div>

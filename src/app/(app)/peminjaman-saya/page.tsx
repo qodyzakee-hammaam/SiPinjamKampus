@@ -11,6 +11,7 @@ import {
 import { requireRole } from "@/lib/auth/session";
 import { formatJakartaDateTime } from "@/lib/date";
 import { loanLabels, LoanBadge } from "@/components/loan-status";
+import { GlideSelect } from "@/components/ui/glide-select";
 import { LoanStatus } from "@/generated/prisma/enums";
 import { listOwnLoans } from "@/server/services/booking-service";
 
@@ -43,21 +44,25 @@ export default async function MyLoans({
         className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:flex-row sm:items-end"
         action="/peminjaman-saya"
       >
-        <label className="grid flex-1 gap-1.5 text-sm font-medium text-slate-800 sm:max-w-xs">
-          Status peminjaman
-          <select
-            className="min-h-11 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-2xs focus:border-primary-700 focus:outline-2 focus:outline-primary-700"
+        <div className="grid flex-1 gap-1.5 text-sm font-medium text-slate-800 sm:max-w-xs">
+          <label htmlFor="my-loans-status">Status peminjaman</label>
+          <GlideSelect
+            key={`status-${filter || "all"}`}
+            id="my-loans-status"
             name="status"
+            ariaLabel="Status peminjaman"
             defaultValue={filter || ""}
-          >
-            <option value="">Semua status</option>
-            {Object.entries(loanLabels).map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </select>
-        </label>
+            placeholder="Semua status"
+            showTags={false}
+            options={[
+              { value: "", label: "Semua status" },
+              ...Object.entries(loanLabels).map(([value, label]) => ({
+                value,
+                label,
+              })),
+            ]}
+          />
+        </div>
         <button type="submit" className="btn btn-outline w-full sm:w-auto">
           <Filter aria-hidden="true" className="size-4" />
           <span>Terapkan</span>

@@ -3,6 +3,11 @@ import { CredentialsSignin } from "@auth/core/errors";
 import { z } from "zod";
 import { isAllowedEmailDomain } from "@/lib/auth/email-domain";
 import {
+  getLoginMaxAttemptsPerEmail,
+  getLoginMaxAttemptsPerIp,
+  getLoginRateLimitWindow,
+} from "@/lib/auth/limits";
+import {
   clientIdentifier,
   isRateLimited,
   RateLimitUnavailableError,
@@ -28,10 +33,13 @@ export async function authenticate(input: unknown, request: Request) {
 
   // Shared by the login form and the Auth.js credentials callback.
   const ip = clientIdentifier(request.headers, email);
+  const emailLimit = getLoginMaxAttemptsPerEmail();
+  const ipLimit = getLoginMaxAttemptsPerIp();
+  const window = getLoginRateLimitWindow();
   try {
     if (
-      (await isRateLimited("login-email", email, 10)) ||
-      (await isRateLimited("login-ip", ip, 60))
+      (await isRateLimited("login-email", email, emailLimit, window)) ||
+      (await isRateLimited("login-ip", ip, ipLimit, window))
     ) {
       throw new LoginAttemptError("rate_limited");
     }

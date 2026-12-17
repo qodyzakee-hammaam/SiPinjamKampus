@@ -61,6 +61,7 @@ model User {
   approvals     Approval[]
   handovers     Handover[]
   notifications Notification[]
+  refreshTokens RefreshToken[]
 }
 
 model Category {
@@ -201,4 +202,20 @@ model StoredFile {
   createdAt   DateTime @default(now())
 
   @@index([scope, ownerId])
+}
+
+model RefreshToken {
+  id           String    @id @default(cuid())
+  userId       String
+  familyId     String
+  tokenHash    String    @unique
+  expiresAt    DateTime
+  revokedAt    DateTime?
+  replacedById String?
+  createdAt    DateTime  @default(now())
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([familyId])
+  @@index([expiresAt])
 }

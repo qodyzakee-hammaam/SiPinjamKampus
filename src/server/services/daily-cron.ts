@@ -2,6 +2,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import { wibMinute } from "@/lib/catalog-dates";
 import { formatJakartaDateTime } from "@/lib/date";
 import { invalidateDashboardCache } from "@/lib/cache";
+import { pruneExpiredRefreshTokens } from "@/lib/auth/tokens";
 import { db } from "@/lib/db";
 import { bumpSyncVersion } from "@/lib/realtime-sync";
 import { recordAuditLog } from "./audit-service";
@@ -158,6 +159,7 @@ export async function runDailyCron() {
   await Promise.all([
     invalidateDashboardCache(now),
     bumpSyncVersion("loans", "admin"),
+    pruneExpiredRefreshTokens(now),
   ]);
   return { moreLoans, mailAttempts };
 }

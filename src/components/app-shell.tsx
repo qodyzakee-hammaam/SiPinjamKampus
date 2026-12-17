@@ -19,11 +19,7 @@ import {
 import type { Role } from "@/generated/prisma/enums";
 import { BrandLogo } from "@/components/brand-logo";
 import { RealtimeSync } from "@/components/realtime-sync";
-import {
-  getAllowedSections,
-  getSectionGroups,
-  roleNames,
-} from "@/lib/auth/rbac";
+import { getSectionGroups, roleNames } from "@/lib/auth/rbac";
 
 const sectionIcons: Record<string, typeof Store> = {
   katalog: Store,
@@ -49,9 +45,7 @@ interface AppShellProps {
 export function AppShell({ user, logoutAction, children }: AppShellProps) {
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const allowedSections = getAllowedSections(user.role);
   const sectionGroups = getSectionGroups(user.role);
-  const primaryMobileSections = allowedSections.slice(0, 4);
 
   const isActive = (sectionPath: string) =>
     pathname === `/${sectionPath}` || pathname.startsWith(`/${sectionPath}/`);
@@ -231,7 +225,7 @@ export function AppShell({ user, logoutAction, children }: AppShellProps) {
         </div>
       ) : null}
 
-      <div className="mx-auto grid max-w-7xl gap-6 px-4 py-6 pb-24 md:grid-cols-[16rem_1fr] md:px-6 md:py-8 md:pb-8">
+      <div className="mx-auto grid max-w-7xl gap-6 px-4 py-6 md:grid-cols-[16rem_1fr] md:px-6 md:py-8">
         {/* Desktop sidebar */}
         <aside className="hidden h-fit rounded-xl border border-slate-200 bg-white p-5 shadow-xs md:sticky md:top-6 md:block">
           <Link
@@ -292,32 +286,6 @@ export function AppShell({ user, logoutAction, children }: AppShellProps) {
           {children}
         </main>
       </div>
-
-      {/* Mobile bottom quick navigation */}
-      <nav
-        aria-label="Navigasi bawah seluler"
-        className="fixed inset-x-0 bottom-0 z-30 flex border-t border-slate-200 bg-white/95 backdrop-blur-md md:hidden"
-      >
-        {primaryMobileSections.map((section) => {
-          const Icon = sectionIcons[section.path] ?? Store;
-          const active = isActive(section.path);
-          return (
-            <Link
-              key={section.path}
-              href={`/${section.path}`}
-              aria-current={active ? "page" : undefined}
-              className={`flex flex-1 flex-col items-center gap-1 py-2 text-[11px] font-medium ${
-                active ? "text-primary-800" : "text-slate-600"
-              }`}
-            >
-              <Icon aria-hidden="true" className="size-4" />
-              <span className="max-w-18 truncate">
-                {section.title.split(" ")[0]}
-              </span>
-            </Link>
-          );
-        })}
-      </nav>
     </div>
   );
 }

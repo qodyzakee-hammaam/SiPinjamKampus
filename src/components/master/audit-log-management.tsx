@@ -9,6 +9,7 @@ import {
   ScrollText,
   Trash2,
 } from "lucide-react";
+import { GlideSelect } from "@/components/ui/glide-select";
 import { notifyRealtimeMutation } from "@/lib/realtime-client";
 import { pruneAuditLogsAction } from "@/server/actions/master-data";
 
@@ -216,21 +217,21 @@ export function AuditLogManagement({
                 >
                   Jangka waktu retensi
                 </label>
-                <select
+                <GlideSelect
                   id="audit-retention-preset"
+                  ariaLabel="Jangka waktu retensi"
                   value={preset}
-                  onChange={(event) => {
-                    setPreset(event.target.value);
+                  onChange={(nextValue) => {
+                    setPreset(nextValue);
                     setConfirmOpen(false);
                   }}
-                  className={fieldClassName}
-                >
-                  {PRESET_DAYS.map((option) => (
-                    <option key={option.value} value={option.value}>
-                      {option.label}
-                    </option>
-                  ))}
-                </select>
+                  showTags={false}
+                  className="mt-1"
+                  options={PRESET_DAYS.map((option) => ({
+                    value: option.value,
+                    label: option.label,
+                  }))}
+                />
               </div>
               {preset === "custom" ? (
                 <div className="w-36">

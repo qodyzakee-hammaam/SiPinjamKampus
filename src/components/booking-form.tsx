@@ -4,6 +4,7 @@ import { useForm } from "react-hook-form";
 import { useRouter } from "next/navigation";
 import { Plus, Trash2 } from "lucide-react";
 import { FileUploadField } from "@/components/file-upload-field";
+import { GlideSelect } from "@/components/ui/glide-select";
 import { notifyRealtimeMutation } from "@/lib/realtime-client";
 import { loanSchema } from "@/lib/validators/loan";
 import { submitLoanAction } from "@/server/actions/booking";
@@ -77,23 +78,28 @@ export function BookingForm({
     >
       <fieldset className="grid gap-3">
         <legend className="text-xl font-semibold">Keranjang barang</legend>
-        <label>
-          Pilih barang
-          <select
-            className={control}
-            value={selected}
-            onChange={(e) => setSelected(e.target.value)}
+        <div className="grid gap-1.5">
+          <label
+            htmlFor="booking-item-picker"
+            className="text-sm font-medium text-slate-900"
           >
-            <option value="">Pilih dari katalog</option>
-            {inventory
+            Pilih barang
+          </label>
+          <GlideSelect
+            id="booking-item-picker"
+            ariaLabel="Pilih barang"
+            value={selected}
+            onChange={(nextValue) => setSelected(nextValue)}
+            placeholder="Pilih dari katalog"
+            options={inventory
               .filter((i) => !cart.some((c) => c.itemId === i.id))
-              .map((i) => (
-                <option key={i.id} value={i.id}>
-                  {i.name}
-                </option>
-              ))}
-          </select>
-        </label>
+              .map((i) => ({
+                value: i.id,
+                label: i.name,
+                tag: i.category.name,
+              }))}
+          />
+        </div>
         <button
           type="button"
           className="btn btn-outline justify-self-start"

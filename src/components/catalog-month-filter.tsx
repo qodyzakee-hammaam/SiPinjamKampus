@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { RotateCcw } from "lucide-react";
+import { GlideSelect } from "@/components/ui/glide-select";
 
 const MONTHS = [
   { value: "01", label: "Januari" },
@@ -17,10 +18,7 @@ const MONTHS = [
   { value: "10", label: "Oktober" },
   { value: "11", label: "November" },
   { value: "12", label: "Desember" },
-] as const;
-
-const selectClassName =
-  "min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-900 shadow-2xs transition-colors hover:border-primary-300 focus:border-primary-700 focus:outline-2 focus:outline-primary-700 disabled:opacity-60";
+];
 
 interface CatalogMonthFilterProps {
   selectedMonth: string; // YYYY-MM
@@ -53,41 +51,42 @@ export function CatalogMonthFilter({
 
   return (
     <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
-      <label className="grid gap-1 text-xs font-medium text-slate-600 sm:flex sm:items-center sm:gap-2">
-        <span className="sm:sr-only">Bulan</span>
-        <select
-          aria-label="Pilih bulan kalender"
+      <div className="grid gap-1 text-xs font-medium text-slate-600 sm:flex sm:items-center sm:gap-2">
+        <label htmlFor="calendar-month" className="sm:sr-only">
+          Bulan
+        </label>
+        <GlideSelect
+          id="calendar-month"
+          ariaLabel="Pilih bulan kalender"
           disabled={isPending}
           value={selectedMonthNum}
-          onChange={(event) => navigateTo(selectedYear, event.target.value)}
-          className={`${selectClassName} sm:w-36`}
-        >
-          {MONTHS.map((m) => (
-            <option key={m.value} value={m.value}>
-              {m.label}
-            </option>
-          ))}
-        </select>
-      </label>
+          onChange={(nextMonth) => navigateTo(selectedYear, nextMonth)}
+          options={MONTHS}
+          showTags={false}
+          className="sm:w-40"
+        />
+      </div>
 
-      <label className="grid gap-1 text-xs font-medium text-slate-600 sm:flex sm:items-center sm:gap-2">
-        <span className="sm:sr-only">Tahun</span>
-        <select
-          aria-label="Pilih tahun kalender"
+      <div className="grid gap-1 text-xs font-medium text-slate-600 sm:flex sm:items-center sm:gap-2">
+        <label htmlFor="calendar-year" className="sm:sr-only">
+          Tahun
+        </label>
+        <GlideSelect
+          id="calendar-year"
+          ariaLabel="Pilih tahun kalender"
           disabled={isPending}
-          value={selectedYear}
-          onChange={(event) =>
-            navigateTo(Number(event.target.value), selectedMonthNum)
+          value={String(selectedYear)}
+          onChange={(nextYear) =>
+            navigateTo(Number(nextYear), selectedMonthNum)
           }
-          className={`${selectClassName} tabular-nums sm:w-28`}
-        >
-          {years.map((year) => (
-            <option key={year} value={year}>
-              {year}
-            </option>
-          ))}
-        </select>
-      </label>
+          options={years.map((year) => ({
+            value: String(year),
+            label: String(year),
+          }))}
+          showTags={false}
+          className="sm:w-28"
+        />
+      </div>
 
       {selectedMonth !== currentMonth ? (
         <button

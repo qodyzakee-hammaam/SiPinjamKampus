@@ -26,7 +26,8 @@ test("books multiple items, rejects excess and conflicting stock, then cancels t
   await login(page);
   await page.goto("/katalog/seed-kabel-roll");
   await page.getByRole("link", { name: "Ajukan barang ini" }).click();
-  await page.getByLabel("Pilih barang").selectOption("seed-kursi-lipat");
+  await page.getByRole("combobox", { name: "Pilih barang" }).click();
+  await page.getByRole("option", { name: /Kursi lipat/ }).click();
   await page.getByRole("button", { name: "Tambah barang" }).click();
   await fillSchedule(page, start);
   await page.getByLabel("Jumlah Kabel roll").fill("6");
@@ -48,7 +49,8 @@ test("books multiple items, rejects excess and conflicting stock, then cancels t
     "Stok Kabel roll tidak cukup",
   );
   await page.goto("/peminjaman-saya");
-  await page.getByLabel("Status peminjaman").selectOption("PENDING");
+  await page.getByRole("combobox", { name: "Status peminjaman" }).click();
+  await page.getByRole("option", { name: "Menunggu persetujuan" }).click();
   await page.getByRole("button", { name: "Terapkan" }).click();
   await page.getByRole("link", { name: code }).click();
   await page.getByRole("button", { name: "Batalkan peminjaman" }).click();

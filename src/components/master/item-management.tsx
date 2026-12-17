@@ -17,6 +17,7 @@ import {
   X,
 } from "lucide-react";
 import { FileUploadField } from "@/components/file-upload-field";
+import { GlideSelect } from "@/components/ui/glide-select";
 import {
   editingRowClass,
   InlineEditRow,
@@ -96,6 +97,10 @@ export function ItemManagement({ items, categories }: ItemManagementProps) {
   });
 
   const photoUrl = useWatch({ control: form.control, name: "photoUrl" });
+  const selectedCategoryId =
+    useWatch({ control: form.control, name: "categoryId" }) ?? "";
+  const selectedStatus =
+    useWatch({ control: form.control, name: "status" }) ?? "ACTIVE";
   const adjustForm = useForm<StockAdjustmentInput>({
     resolver: zodResolver(
       stockAdjustmentSchema,
@@ -302,17 +307,24 @@ export function ItemManagement({ items, categories }: ItemManagementProps) {
         >
           Kategori
         </label>
-        <select
+        <GlideSelect
           id="item-category"
-          {...form.register("categoryId")}
-          className={fieldClassName}
-        >
-          {categories.map((cat) => (
-            <option key={cat.id} value={cat.id}>
-              {cat.name}
-            </option>
-          ))}
-        </select>
+          ariaLabel="Kategori"
+          value={selectedCategoryId}
+          onChange={(nextValue) =>
+            form.setValue("categoryId", nextValue, {
+              shouldDirty: true,
+              shouldValidate: true,
+            })
+          }
+          placeholder="Pilih kategori"
+          showTags={false}
+          className="mt-1"
+          options={categories.map((cat) => ({
+            value: cat.id,
+            label: cat.name,
+          }))}
+        />
         {form.formState.errors.categoryId ? (
           <p className="mt-1 text-xs text-red-700">
             {form.formState.errors.categoryId.message}
@@ -347,14 +359,23 @@ export function ItemManagement({ items, categories }: ItemManagementProps) {
         >
           Status
         </label>
-        <select
+        <GlideSelect
           id="item-status"
-          {...form.register("status")}
-          className={fieldClassName}
-        >
-          <option value="ACTIVE">Aktif</option>
-          <option value="INACTIVE">Nonaktif</option>
-        </select>
+          ariaLabel="Status"
+          value={selectedStatus}
+          onChange={(nextValue) =>
+            form.setValue("status", nextValue as ItemStatus, {
+              shouldDirty: true,
+              shouldValidate: true,
+            })
+          }
+          showTags={false}
+          className="mt-1"
+          options={[
+            { value: "ACTIVE", label: "Aktif" },
+            { value: "INACTIVE", label: "Nonaktif" },
+          ]}
+        />
       </div>
 
       <div>

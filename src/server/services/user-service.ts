@@ -183,6 +183,13 @@ export async function updateUser(
           select: userPublicSelect,
         });
 
+        if (!updated.isActive || nextPasswordHash) {
+          await tx.refreshToken.updateMany({
+            where: { userId: id, revokedAt: null },
+            data: { revokedAt: new Date() },
+          });
+        }
+
         await recordAuditLog(tx, {
           actorId,
           action: "USER_UPDATED",
@@ -265,6 +272,13 @@ export async function toggleUserActive(
         data: { isActive },
         select: userPublicSelect,
       });
+
+      if (!isActive) {
+        await tx.refreshToken.updateMany({
+          where: { userId: id, revokedAt: null },
+          data: { revokedAt: new Date() },
+        });
+      }
 
       await recordAuditLog(tx, {
         actorId,

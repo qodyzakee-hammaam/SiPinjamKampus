@@ -9,6 +9,7 @@ import {
   RotateCcw,
   Search,
 } from "lucide-react";
+import { GlideSelect } from "@/components/ui/glide-select";
 import { requireRole } from "@/lib/auth/session";
 import { parseWibMinute, wibMinute } from "@/lib/catalog-dates";
 import { listCatalog } from "@/server/services/availability-service";
@@ -81,33 +82,48 @@ export default async function CatalogPage({
             defaultValue={query}
           />
         </label>
-        <label className="min-w-0 text-sm font-medium text-slate-800">
-          Kategori
-          <select
+        <div className="min-w-0 text-sm font-medium text-slate-800">
+          <label htmlFor="catalog-category" className="block">
+            Kategori
+          </label>
+          <GlideSelect
+            key={`category-${selectedCategory}`}
+            id="catalog-category"
             name="category"
-            className={control}
+            ariaLabel="Kategori"
             defaultValue={selectedCategory}
-          >
-            <option value="">Semua kategori</option>
-            {categories.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="min-w-0 text-sm font-medium text-slate-800">
-          Ketersediaan
-          <select
+            placeholder="Semua kategori"
+            className="mt-1.5"
+            options={[
+              { value: "", label: "Semua kategori" },
+              ...categories.map((c) => ({
+                value: c.id,
+                label: c.name,
+                tag: `Maks. ${c.maxDurationDays}h`,
+              })),
+            ]}
+          />
+        </div>
+        <div className="min-w-0 text-sm font-medium text-slate-800">
+          <label htmlFor="catalog-availability" className="block">
+            Ketersediaan
+          </label>
+          <GlideSelect
+            key={`availability-${selectedAvailability}`}
+            id="catalog-availability"
             name="availability"
-            className={control}
+            ariaLabel="Ketersediaan"
             defaultValue={selectedAvailability}
-          >
-            <option value="">Semua barang</option>
-            <option value="available">Tersedia</option>
-            <option value="unavailable">Tidak tersedia</option>
-          </select>
-        </label>
+            placeholder="Semua barang"
+            showTags={false}
+            className="mt-1.5"
+            options={[
+              { value: "", label: "Semua barang" },
+              { value: "available", label: "Tersedia" },
+              { value: "unavailable", label: "Tidak tersedia" },
+            ]}
+          />
+        </div>
         <label className="min-w-0 text-sm font-medium text-slate-800">
           Mulai (WIB)
           <input

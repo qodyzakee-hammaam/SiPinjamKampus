@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, FileCheck, FileText } from "lucide-react";
+import { ArrowUpRight, FileText, PackageOpen, RotateCcw } from "lucide-react";
 import { BackLink } from "@/components/back-link";
 import { notFound } from "next/navigation";
 import { requireRole } from "@/lib/auth/session";
@@ -72,22 +72,45 @@ export default async function LoanDetail({
           </>
         )}
         {loan.handovers.length > 0 ? (
-          <div className="flex flex-wrap gap-2.5 border-t border-slate-100 pt-3">
-            {loan.handovers.map((h) => (
-              <Link
-                key={h.id}
-                className={`btn btn-sm w-full sm:w-auto ${
-                  h.type === "CHECKOUT" ? "btn-primary" : "btn-outline"
-                }`}
-                href={`/peminjaman-saya/${loan.id}/bukti/${h.id}`}
-              >
-                <FileCheck aria-hidden="true" className="size-4" />
-                <span>
-                  Bukti {h.type === "CHECKOUT" ? "pengambilan" : "pengembalian"}
-                </span>
-                <ArrowUpRight aria-hidden="true" className="size-3.5" />
-              </Link>
-            ))}
+          <div className="grid gap-2.5 border-t border-slate-100 pt-3">
+            <h3 className="text-xs font-semibold tracking-wide text-slate-600 uppercase">
+              Bukti serah terima
+            </h3>
+            <div className="flex flex-wrap gap-2.5">
+              {loan.handovers.map((h) => {
+                const isCheckout = h.type === "CHECKOUT";
+                return (
+                  <Link
+                    key={h.id}
+                    className={`btn btn-sm w-full sm:w-auto ${
+                      isCheckout
+                        ? "btn-primary"
+                        : "border border-emerald-700 bg-emerald-700 text-white shadow-sm hover:-translate-y-0.5 hover:border-emerald-800 hover:bg-emerald-800 focus-visible:outline-emerald-700 active:translate-y-0"
+                    }`}
+                    href={`/peminjaman-saya/${loan.id}/bukti/${h.id}`}
+                  >
+                    {isCheckout ? (
+                      <PackageOpen
+                        aria-hidden="true"
+                        className="size-4 shrink-0"
+                      />
+                    ) : (
+                      <RotateCcw
+                        aria-hidden="true"
+                        className="size-4 shrink-0"
+                      />
+                    )}
+                    <span>
+                      Bukti {isCheckout ? "pengambilan" : "pengembalian"}
+                    </span>
+                    <ArrowUpRight
+                      aria-hidden="true"
+                      className="size-3.5 shrink-0"
+                    />
+                  </Link>
+                );
+              })}
+            </div>
           </div>
         ) : null}
       </section>

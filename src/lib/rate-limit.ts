@@ -1,4 +1,4 @@
-import { Ratelimit } from "@upstash/ratelimit";
+import { Ratelimit, type Duration } from "@upstash/ratelimit";
 import { Redis } from "@upstash/redis";
 
 const limiters = new Map<string, Ratelimit>();
@@ -13,6 +13,7 @@ export async function isRateLimited(
   scope: string,
   identifier: string,
   limit: number,
+  window: Duration = "1 m",
 ): Promise<boolean> {
   const url = process.env.UPSTASH_REDIS_REST_URL;
   const token = process.env.UPSTASH_REDIS_REST_TOKEN;
@@ -24,15 +25,16 @@ export async function isRateLimited(
   }
 
   try {
-    let limiter = limiters.get(scope);
+    const cacheKey = `${scope}:${limit}:${window}`;
+    let limiter = limiters.get(cacheKey);
     if (!limiter) {
       limiter = new Ratelimit({
         redis: new Redis({ url, token }),
-        limiter: Ratelimit.slidingWindow(limit, "1 m"),
+        limiter: Ratelimit.slidingWindow(limit, window),
         prefix: `ratelimit:${scope}`,
         timeout: 2000,
       });
-      limiters.set(scope, limiter);
+      limiters.set(cacheKey, limiter);
     }
     const { success, reason } = await limiter.limit(identifier);
     if (reason !== "timeout") return !success;
