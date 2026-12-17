@@ -94,3 +94,7 @@ Alur status: `PENDING → APPROVED → CHECKED_OUT → RETURNED`, dengan cabang 
 - [CHANGELOG.md](CHANGELOG.md) — riwayat perubahan tiap pembaruan.
 
 Health check untuk monitoring: `GET /api/health` mengembalikan `200` `{"status":"ok"}` bila database dapat dijangkau, atau `503` tanpa membocorkan detail koneksi.
+
+## Lisensi
+
+Proyek ini dilisensikan di bawah [MIT License](LICENSE).
