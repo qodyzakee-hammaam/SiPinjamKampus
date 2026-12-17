@@ -10,43 +10,68 @@
 !.yarn/releases
 !.yarn/versions
 
-# testing
+# build, cache & generated outputs
+/.next/
+/out/
+/build
+.turbo/
+.eslintcache
+/src/generated/prisma/
+*.tsbuildinfo
+next-env.d.ts
+
+# environment, secrets & cloud cli
+.env*
+!.env.example
+.neon
+.vercel
+*.pem
+*.key
+*.cert
+
+# testing & coverage artifacts
 /coverage
 /playwright-report
 /test-results
+/blob-report/
+/playwright/.cache/
 
-# next.js
-/.next/
-/out/
-
-# production
-/build
-
-# misc
-.DS_Store
-*.pem
-
-# debug
+# local uploads, logs & temporary files
+/uploads/
+/tmp/
+*.tmp
+*.bak
+*.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
-.env*
-!.env.example
-/uploads/
+# os, editors & ai agent tooling
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.claude/
+.cursor/
+.agents/
+.gemini/
+.taste-skill/
 /graphify-out/
-/src/generated/prisma/
 
-# vercel
-.vercel
-
-# typescript
-*.tsbuildinfo
-next-env.d.ts
-.neon
-
-# ignore folder
-/.github
-/.husky
+# internal docs, git hooks, ci & dev-only files (excluded from public deploy repo)
+/.github/
+/.husky/
+/docs/
+/tests/
+/AGENTS.md
+/PRD.md
+/CHANGELOG.md
+/commitlint.config.mjs
+/docker-compose.yml
+/vitest.config.mts
+/playwright.config.ts
